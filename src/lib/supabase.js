@@ -224,3 +224,44 @@ export async function notifyReportResolved({ email, reportTitle, category, resol
   }
 }
 
+// ---- Admin In-App Notifications ----------------------------------------------
+
+/** Fetch all published in-app notifications, newest first. */
+export async function fetchAppNotifications() {
+  const { data, error } = await supabase
+    .from('app_notifications')
+    .select('id, title, message, created_at')
+    .order('created_at', { ascending: false })
+  if (error) throw error
+  return data ?? []
+}
+
+/** Publish a new in-app notification shown once to every app user. */
+export async function createAppNotification({ title, message }) {
+  const { data: sessionData } = await supabase.auth.getSession()
+  const userId = sessionData?.session?.user?.id || null
+  const { data, error } = await supabase
+    .from('app_notifications')
+    .insert([
+      {
+        title: (title || 'Announcement').trim(),
+        message: message.trim(),
+        created_by: userId,
+      },
+    ])
+    .select('id, title, message, created_at')
+    .single()
+  if (error) throw error
+  return data
+}
+
+/** Delete a previously sent in-app notification. */
+export async function deleteAppNotification(id) {
+  const { error } = await supabase
+    .from('app_notifications')
+    .delete()
+    .eq('id', id)
+  if (error) throw error
+  return true
+}
+

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   Users,
   Bug,
+  Bell,
   CheckCircle2,
   AlertCircle,
   Smartphone,
@@ -24,6 +25,9 @@ import {
   fetchBugReports,
   deleteBugReport,
   notifyReportResolved,
+  fetchAppNotifications,
+  createAppNotification,
+  deleteAppNotification,
 } from '../lib/supabase'
 import Sheet from '../components/Sheet'
 import Reveal from '../components/Reveal'
@@ -81,6 +85,14 @@ export default function Admin() {
   const [refusingUser, setRefusingUser] = useState(null)
   const [isRefusing, setIsRefusing] = useState(false)
 
+  // App Notifications (Notify Tab) State
+  const [appNotifs, setAppNotifs] = useState([])
+  const [appNotifsLoading, setAppNotifsLoading] = useState(false)
+  const [notifTitle, setNotifTitle] = useState('')
+  const [notifMessage, setNotifMessage] = useState('')
+  const [isSendingNotif, setIsSendingNotif] = useState(false)
+  const [deletingNotifId, setDeletingNotifId] = useState(null)
+
   // Shared Notifications
   const [error, setError] = useState(null)
   const [notice, setNotice] = useState(null)
@@ -116,15 +128,67 @@ export default function Admin() {
     }
   }, [])
 
-  useEffect(() => {
-    loadProfiles()
-  }, [loadProfiles])
+  // Load App Notifications
+  const loadAppNotifs = useCallback(async () => {
+    setError(null)
+    setAppNotifsLoading(true)
+    try {
+      const data = await fetchAppNotifications()
+      setAppNotifs(data)
+    } catch (e) {
+      setError(
+        e.message?.includes('does not exist')
+          ? "The 'app_notifications' table is not yet created in Supabase. Run 'supabase/app-notifications.sql' in Supabase SQL Editor."
+          : `Could not load notifications: ${e.message}`,
+      )
+    } finally {
+      setAppNotifsLoading(false)
+    }
+  }, [])
 
   useEffect(() => {
-    if (activeTab === 'reports') {
-      loadReports()
+    loadProfiles()
+    loadReports()
+    loadAppNotifs()
+  }, [loadProfiles, loadReports, loadAppNotifs])
+
+  async function handleSendNotification(e) {
+    e?.preventDefault()
+    if (!notifMessage.trim()) return
+    setIsSendingNotif(true)
+    setError(null)
+    setNotice(null)
+    try {
+      const created = await createAppNotification({
+        title: notifTitle.trim() || 'Announcement',
+        message: notifMessage.trim(),
+      })
+      setAppNotifs((prev) => [created, ...prev])
+      setNotifTitle('')
+      setNotifMessage('')
+      setNotice({
+        tone: 'ok',
+        text: 'Notification sent! Every app user will see it once on their next launch.',
+      })
+    } catch (err) {
+      setError(`Failed to send notification: ${err.message}`)
+    } finally {
+      setIsSendingNotif(false)
     }
-  }, [activeTab, loadReports])
+  }
+
+  async function handleDeleteNotification(id) {
+    setDeletingNotifId(id)
+    setError(null)
+    try {
+      await deleteAppNotification(id)
+      setAppNotifs((prev) => prev.filter((n) => n.id !== id))
+    } catch (err) {
+      setError(`Failed to delete notification: ${err.message}`)
+    } finally {
+      setDeletingNotifId(null)
+    }
+  }
 
   // Approve User
   async function decide(id, email, status) {
@@ -284,7 +348,13 @@ export default function Admin() {
           <button
             type="button"
             className="btn btn-line btn-sm shrink-0 flex items-center gap-1.5"
-            onClick={activeTab === 'approvals' ? loadProfiles : loadReports}
+            onClick={
+              activeTab === 'approvals'
+                ? loadProfiles
+                : activeTab === 'reports'
+                  ? loadReports
+                  : loadAppNotifs
+            }
           >
             <RefreshCw className="h-3.5 w-3.5" />
             <span>Refresh</span>
@@ -328,12 +398,32 @@ export default function Admin() {
               </span>
             )}
           </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('notify')}
+            className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+              activeTab === 'notify'
+                ? 'bg-card text-ink shadow-xs border border-rule/80'
+                : 'text-ink-3 hover:text-ink hover:bg-hover'
+            }`}
+          >
+            <Bell className="h-4 w-4 text-primary" />
+            <span>Notify</span>
+            {appNotifs.length > 0 && (
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-primary-pill text-primary">
+                {appNotifs.length}
+              </span>
+            )}
+          </button>
         </div>
 
         <p className="mt-4 sm:mt-5 max-w-2xl font-sans text-sm sm:text-base normal-case leading-[1.7] text-ink-2">
           {activeTab === 'approvals'
             ? 'Approve or refuse account access requests. Changes immediately grant or revoke download permissions.'
-            : 'Review bug reports and issues submitted by app users. Resolving a report automatically emails the user and closes the ticket.'}
+            : activeTab === 'reports'
+              ? 'Review bug reports and issues submitted by app users. Resolving a report automatically emails the user and closes the ticket.'
+              : 'Send a one-time popup notification paragraph to every user of the Zuno Android app.'}
         </p>
       </Reveal>
 
@@ -651,6 +741,112 @@ export default function Admin() {
                   )
                 })}
               </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================================
+          NOTIFY TAB (ADMIN ANNOUNCEMENT POPUP)
+      ========================================================================= */}
+      {activeTab === 'notify' && (
+        <div className="mt-8 space-y-6">
+          <form
+            onSubmit={handleSendNotification}
+            className="rounded-3xl border border-rule bg-card p-5 sm:p-6 shadow-xs space-y-4"
+          >
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-full bg-primary-pill text-primary flex items-center justify-center">
+                <Bell className="h-4 w-4" />
+              </div>
+              <h2 className="font-display font-bold text-base sm:text-lg text-ink">
+                Send App Notification
+              </h2>
+            </div>
+            <div>
+              <label className="block text-xs font-mono font-bold text-ink-3 mb-1.5">
+                Title (optional)
+              </label>
+              <input
+                type="text"
+                value={notifTitle}
+                onChange={(e) => setNotifTitle(e.target.value)}
+                placeholder="Announcement"
+                maxLength={80}
+                className="w-full rounded-xl border border-rule bg-sheet px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-3 focus:outline-none focus:ring-2 focus:ring-primary/40"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-mono font-bold text-ink-3 mb-1.5">
+                Notification Paragraph
+              </label>
+              <textarea
+                value={notifMessage}
+                onChange={(e) => setNotifMessage(e.target.value)}
+                placeholder="Write the message every app user will see once in a popup..."
+                rows={4}
+                required
+                maxLength={1000}
+                className="w-full rounded-xl border border-rule bg-sheet px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-3 focus:outline-none focus:ring-2 focus:ring-primary/40 resize-y"
+              />
+            </div>
+            <div className="flex items-center justify-between gap-3 pt-1">
+              <span className="text-xs font-mono text-ink-3">
+                {notifMessage.length}/1000
+              </span>
+              <button
+                type="submit"
+                disabled={isSendingNotif || !notifMessage.trim()}
+                className="btn btn-sm btn-primary px-5 py-2 text-xs font-bold flex items-center gap-1.5 shadow-xs disabled:opacity-50 cursor-pointer"
+              >
+                <Send className="h-3.5 w-3.5" />
+                <span>{isSendingNotif ? 'Sending...' : 'Send Notification'}</span>
+              </button>
+            </div>
+          </form>
+
+          <div className="space-y-3">
+            <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-ink-3 px-1">
+              Sent Notifications ({appNotifs.length})
+            </h3>
+            {appNotifsLoading ? (
+              <div className="rounded-2xl border border-rule bg-card p-6 text-center text-xs text-ink-3">
+                Loading notifications...
+              </div>
+            ) : appNotifs.length === 0 ? (
+              <div className="rounded-2xl border border-rule bg-card p-6 text-center text-xs text-ink-3">
+                No notifications sent yet.
+              </div>
+            ) : (
+              appNotifs.map((n) => (
+                <div
+                  key={n.id}
+                  className="rounded-2xl border border-rule bg-card p-4 sm:p-5 flex items-start justify-between gap-4"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h4 className="font-display font-bold text-sm sm:text-base text-ink">
+                        {n.title || 'Announcement'}
+                      </h4>
+                      <span className="text-[11px] font-mono text-ink-3">
+                        {new Date(n.created_at).toLocaleString()}
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-xs sm:text-sm text-ink-2 whitespace-pre-wrap leading-relaxed">
+                      {n.message}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={deletingNotifId === n.id}
+                    onClick={() => handleDeleteNotification(n.id)}
+                    className="btn btn-sm btn-line text-red-600 dark:text-red-400 px-3 py-1.5 text-xs font-semibold flex items-center gap-1 shrink-0 cursor-pointer"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    <span>{deletingNotifId === n.id ? 'Deleting...' : 'Delete'}</span>
+                  </button>
+                </div>
+              ))
             )}
           </div>
         </div>
