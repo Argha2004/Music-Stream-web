@@ -18,6 +18,7 @@ const ResetPassword = lazy(() => import('./pages/ResetPassword'))
 const Signup = lazy(() => import('./pages/Signup'))
 const Download = lazy(() => import('./pages/Download'))
 const Admin = lazy(() => import('./pages/Admin'))
+const AdminVerifications = lazy(() => import('./pages/AdminVerifications'))
 const Privacy = lazy(() => import('./pages/Privacy'))
 const Support = lazy(() => import('./pages/Support'))
 const Report = lazy(() => import('./pages/Report'))
@@ -91,6 +92,14 @@ export default function App() {
                 element={
                   <ProtectedRoute requireAdmin>
                     <Admin />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin/verifications"
+                element={
+                  <ProtectedRoute requireAdmin>
+                    <AdminVerifications />
                   </ProtectedRoute>
                 }
               />

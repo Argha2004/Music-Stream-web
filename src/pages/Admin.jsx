@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import {
   Users,
   Bug,
@@ -364,15 +365,24 @@ export default function Admin() {
               Manage tester approvals, resolve bug reports, and publish one-time announcements to Zuno app users.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={handleRefreshAll}
-            disabled={isRefreshing}
-            className="btn btn-sm btn-line shrink-0 flex items-center gap-2 whitespace-nowrap cursor-pointer disabled:opacity-60"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <Link
+              to="/admin/verifications"
+              className="btn btn-sm btn-primary flex items-center gap-2 whitespace-nowrap"
+            >
+              <ShieldCheck className="h-3.5 w-3.5" />
+              <span>Verifications</span>
+            </Link>
+            <button
+              type="button"
+              onClick={handleRefreshAll}
+              disabled={isRefreshing}
+              className="btn btn-sm btn-line shrink-0 flex items-center gap-2 whitespace-nowrap cursor-pointer disabled:opacity-60"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+              <span>Refresh</span>
+            </button>
+          </div>
         </div>
 
         {/* KPI Overview Strip */}

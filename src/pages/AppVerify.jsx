@@ -12,6 +12,7 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+import { recordDeviceVerification } from '../lib/supabase'
 import Sheet from '../components/Sheet'
 import Stamp from '../components/Stamp'
 import Reveal from '../components/Reveal'
@@ -20,9 +21,14 @@ import SectionLabel from '../components/SectionLabel'
 export default function AppVerify() {
   const [searchParams] = useSearchParams()
   const location = useLocation()
-  const { session, user, profile, loading, isApproved, isAdmin, refreshProfile } = useAuth()
+  const { session, user, profile, fullName, loading, isApproved, isAdmin, refreshProfile } = useAuth()
 
   const deviceId = searchParams.get('device_id') || 'Unknown Device'
+  const passkeyCode = searchParams.get('passkey') || ''
+  const versionCode = searchParams.get('version_code') || '0'
+  const versionName = searchParams.get('version_name') || ''
+  const deviceModel = searchParams.get('device_model') || ''
+  const androidVersion = searchParams.get('android_version') || ''
   const approved = isApproved || isAdmin
   const rejected = profile?.status === 'rejected'
 
@@ -32,20 +38,38 @@ export default function AppVerify() {
   const deepLink = session
     ? `zuno://verify?token=${encodeURIComponent(session.access_token || '')}&email=${encodeURIComponent(
         user?.email || ''
-      )}&user_id=${encodeURIComponent(user?.id || '')}&device_id=${encodeURIComponent(deviceId)}`
+      )}&user_id=${encodeURIComponent(user?.id || '')}&device_id=${encodeURIComponent(
+        deviceId
+      )}&passkey=${encodeURIComponent(passkeyCode)}&version_code=${encodeURIComponent(versionCode)}`
     : ''
 
-  // Attempt automatic deep link launch if approved
+  // Record this verification in Supabase and launch the deep link back to the app
   useEffect(() => {
-    if (approved && deepLink && !launched) {
+    if (approved && session && deepLink && !launched) {
       setLaunched(true)
-      // Small delay so user sees the verified state before the app opens
+      const savePromise =
+        user?.id && passkeyCode
+          ? recordDeviceVerification({
+              userId: user.id,
+              userEmail: user.email || '',
+              userName: fullName || profile?.full_name || '',
+              deviceId,
+              passkeyCode,
+              versionCode: Number(versionCode) || 0,
+              versionName: versionName || 'unknown',
+              deviceModel,
+              androidVersion,
+            }).catch((err) => console.warn('Could not log device verification:', err))
+          : Promise.resolve()
+
       const timer = setTimeout(() => {
-        window.location.href = deepLink
-      }, 700)
+        savePromise.finally(() => {
+          window.location.href = deepLink
+        })
+      }, 650)
       return () => clearTimeout(timer)
     }
-  }, [approved, deepLink, launched])
+  }, [approved, session, deepLink, launched, user, fullName, profile, deviceId, passkeyCode, versionCode, versionName, deviceModel, androidVersion])
 
   async function handleRecheck() {
     setChecking(true)

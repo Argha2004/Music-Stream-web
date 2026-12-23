@@ -265,3 +265,102 @@ export async function deleteAppNotification(id) {
   return true
 }
 
+// ---- Device Verifications & Blocked App Versions -----------------------------
+
+/** Record a new rotating-passkey verification from /verify. */
+export async function recordDeviceVerification({
+  userId,
+  userEmail,
+  userName,
+  deviceId,
+  passkeyCode,
+  versionCode,
+  versionName,
+  deviceModel,
+  androidVersion,
+}) {
+  const { data, error } = await supabase
+    .from('device_verifications')
+    .insert([
+      {
+        user_id: userId,
+        user_email: userEmail,
+        user_name: userName || null,
+        device_id: deviceId,
+        passkey_code: passkeyCode,
+        version_code: Number(versionCode) || 0,
+        version_name: versionName || 'unknown',
+        device_model: deviceModel || null,
+        android_version: androidVersion || null,
+      },
+    ])
+    .select()
+    .single()
+  if (error) throw error
+  return data
+}
+
+/** Admin: fetch all device verification records, newest first. */
+export async function fetchDeviceVerifications() {
+  const { data, error } = await supabase
+    .from('device_verifications')
+    .select('*')
+    .order('verified_at', { ascending: false })
+  if (error) throw error
+  return data ?? []
+}
+
+/** Admin: delete a device verification record. */
+export async function deleteDeviceVerification(id) {
+  const { error } = await supabase
+    .from('device_verifications')
+    .delete()
+    .eq('id', id)
+  if (error) throw error
+  return true
+}
+
+/** Fetch all blocked app versions. */
+export async function fetchBlockedVersions() {
+  const { data, error } = await supabase
+    .from('blocked_versions')
+    .select('*')
+    .order('version_code', { ascending: false })
+  if (error) throw error
+  return data ?? []
+}
+
+/** Admin: block an app version code so users are notified to update. */
+export async function blockAppVersion({ versionCode, versionName, reason }) {
+  const { data: sessionData } = await supabase.auth.getSession()
+  const adminId = sessionData?.session?.user?.id || null
+  const { data, error } = await supabase
+    .from('blocked_versions')
+    .upsert(
+      {
+        version_code: Number(versionCode),
+        version_name: (versionName || '').trim() || null,
+        reason:
+          (reason || '').trim() ||
+          'This version was blocked by Administrator. Please update to a newer version.',
+        blocked_by: adminId,
+        blocked_at: new Date().toISOString(),
+      },
+      { onConflict: 'version_code' },
+    )
+    .select()
+    .single()
+  if (error) throw error
+  return data
+}
+
+/** Admin: unblock a previously blocked version code. */
+export async function unblockAppVersion(versionCode) {
+  const { error } = await supabase
+    .from('blocked_versions')
+    .delete()
+    .eq('version_code', Number(versionCode))
+  if (error) throw error
+  return true
+}
+
