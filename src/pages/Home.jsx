@@ -59,9 +59,9 @@ const FEATURES = [
     shape: 'rounded-full',
   },
   {
-    title: 'Real 10-band EQ',
+    title: 'Real 5/10/15/31-band EQ',
     description:
-      'Hardware-accelerated 10-band graphic equalizer with dedicated bass boost, virtualizer, and custom sound profile presets wired into Android audio.',
+      'Hardware-accelerated 5/10/15/31-band graphic equalizer with dedicated bass boost, virtualizer, and custom sound profile presets wired into Android audio.',
     icon: Sliders,
     badgeBg: 'bg-[#E2F0D8] dark:bg-[#203D26]',
     badgeText: 'text-[#2A5C34] dark:text-[#96E4A8]',
@@ -78,31 +78,35 @@ const FEATURES = [
   },
 ]
 
-/* 4 Screens — clean app captures without mobile mockups */
+/* 4 Screens — light & dark app captures without mobile mockups */
 const SCREENS = [
   {
     id: 'now-playing',
     title: 'Now Playing',
     caption: 'Ambient album glow, synced lyrics, and playback controls',
-    src: '/Play1.png',
+    lightSrc: '/Play1-light.png',
+    darkSrc: '/Play1-dark.png',
   },
   {
     id: 'home',
     title: 'Home & Quick Picks',
     caption: 'Recent playback, trending selections, and recommendations',
-    src: '/Home1.png',
+    lightSrc: '/Home1-light.png',
+    darkSrc: '/Home1-dark.png',
   },
   {
     id: 'artist',
     title: 'Artist & Discography',
     caption: 'Full artist albums, singles, and top played tracks',
-    src: '/Artist1.png',
+    lightSrc: '/Artist1-light.png',
+    darkSrc: '/Artist1-dark.png',
   },
   {
     id: 'equalizer',
     title: 'Equalizer & Audio FX',
-    caption: '10-band graphic EQ, bass booster, and sound presets',
-    src: '/EQ1.png',
+    caption: '5/10/15/31-band graphic EQ, bass booster, and sound presets',
+    lightSrc: '/EQ1-light.png',
+    darkSrc: '/EQ1-dark.png',
   },
 ]
 
@@ -172,7 +176,7 @@ export default function Home() {
           {/* Subtitle */}
           <p className="mt-4 sm:mt-6 text-sm sm:text-lg leading-relaxed text-ink-2 max-w-2xl font-normal">
             Zuno is a fast, native Android music streaming player with background playback,
-            liquid glass Material design, 10-band equalizer, and in-app updates.
+            liquid glass Material design, 31-band equalizer, and in-app updates.
           </p>
 
           {/* CTA Buttons */}
@@ -288,9 +292,15 @@ export default function Home() {
               {/* Clean app capture without mobile mockup frame */}
               <div className="rounded-xl sm:rounded-2xl overflow-hidden border border-rule/80 dark:border-white/10 bg-card shadow-md hover:shadow-xl hover:-translate-y-2 transition-all duration-300">
                 <img
-                  src={screen.src}
+                  src={screen.lightSrc}
                   alt={screen.title}
-                  className="w-full aspect-[9/20] object-cover object-top transition-transform duration-500 group-hover:scale-[1.00]"
+                  className="w-full aspect-[9/20] object-cover object-top transition-transform duration-500 dark:hidden"
+                  loading="lazy"
+                />
+                <img
+                  src={screen.darkSrc}
+                  alt={screen.title}
+                  className="w-full aspect-[9/20] object-cover object-top transition-transform duration-500 hidden dark:block"
                   loading="lazy"
                 />
               </div>

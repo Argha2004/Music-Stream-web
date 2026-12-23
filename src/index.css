@@ -49,41 +49,41 @@
 html[data-theme='dark'] {
   color-scheme: dark;
 
-  --color-sheet: #0e1610;
-  --color-sheet-deep: #152018;
-  --color-sheet-raised: #1c2a1f;
+  --color-sheet: #090a0b;
+  --color-sheet-deep: #0e1012;
+  --color-sheet-raised: #181b1f;
 
-  --color-card: #16241a;
-  --color-card-subtle: #1e3022;
-  --color-card-hover: #263c2c;
+  --color-card: #121417;
+  --color-card-subtle: #181b1f;
+  --color-card-hover: #1f2328;
 
-  --color-rule: #2a4030;
-  --color-rule-soft: #203325;
+  --color-rule: #262a30;
+  --color-rule-soft: #1d2025;
 
-  --color-ink: #f7fbf8;
-  --color-ink-2: #c6decb;
-  --color-ink-3: #92b097;
+  --color-ink: #f4f6f8;
+  --color-ink-2: #b4bcc6;
+  --color-ink-3: #7f8894;
 
-  --color-primary: #52c46f;
-  --color-primary-hover: #67d682;
-  --color-primary-pill: #1e3d26;
-  --color-primary-pill-text: #a8f0bc;
+  --color-primary: #34d399;
+  --color-primary-hover: #4ade80;
+  --color-primary-pill: #132a21;
+  --color-primary-pill-text: #6ee7b7;
 
-  --color-stamp: #52c46f;
-  --color-stamp-hi: #67d682;
-  --color-on-stamp: #0b150d;
+  --color-stamp: #34d399;
+  --color-stamp-hi: #4ade80;
+  --color-on-stamp: #052e1e;
 
-  --color-void: #ff5c72;
-  --color-checked: #52c46f;
+  --color-void: #fb7185;
+  --color-checked: #34d399;
 
-  --color-hover: #233829;
+  --color-hover: #1c2025;
 
-  --color-accent-mint: #1e3d26;
-  --color-accent-blue: #16364a;
-  --color-accent-peach: #4d2025;
-  --color-accent-yellow: #3c421b;
-  --color-accent-banner: #1f4225;
-  --color-accent-banner-dark: #a8f0bc;
+  --color-accent-mint: #132a21;
+  --color-accent-blue: #112536;
+  --color-accent-peach: #2d161b;
+  --color-accent-yellow: #292512;
+  --color-accent-banner: #132a21;
+  --color-accent-banner-dark: #6ee7b7;
 }
 
 @layer base {

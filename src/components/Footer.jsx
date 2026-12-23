@@ -39,15 +39,22 @@ export default function Footer() {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-5 lg:gap-10">
           {/* Brand blurb */}
           <div className="lg:col-span-2">
-            <Link to="/" className="group inline-flex items-center gap-2">
-              <div className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl overflow-hidden transition-transform group-hover:scale-105">
-                <img
-                  src="/zuno.png"
-                  alt="Zuno Logo"
-                  className="h-7 w-7 sm:h-8 sm:w-8 object-contain rounded-lg"
+            <Link to="/" className="group inline-flex items-center gap-2 text-ink">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                className="h-7 w-7 transition-transform group-hover:scale-105 shrink-0"
+                aria-hidden="true"
+              >
+                <path
+                  d="M3,12h2.7l1.8,-7.33l2.4,11.6l1.5,-7.74l1.2,4.94l1.65,-9.2l1.65,8.26l1.35,-4.53l1.35,4h2.4"
+                  stroke="currentColor"
+                  strokeWidth="2.1"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
                 />
-              </div>
-              <span className="font-display text-base sm:text-lg font-extrabold tracking-tight text-ink">
+              </svg>
+              <span className="font-display text-base sm:text-lg font-extrabold tracking-tight">
                 Zuno
               </span>
             </Link>
@@ -109,7 +116,7 @@ export default function Footer() {
 
         {/* Bottom copyright bar */}
         <div className="mt-6 sm:mt-10 pt-4 sm:pt-6 border-t border-rule flex flex-col sm:flex-row items-center justify-between gap-1.5 sm:gap-4 text-[11px] sm:text-xs text-ink-3 text-center sm:text-left">
-          <p>© {new Date().getFullYear()} Arghadeep Pakhira. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Zuno. All rights reserved.</p>
           <p className="font-medium text-ink-2">Built with Java and Kotlin.</p>
         </div>
       </div>
