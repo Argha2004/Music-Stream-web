@@ -33,12 +33,12 @@ function DeviceDetailsCard({ deviceId, passkeyCode, versionName, versionCode, de
   return (
     <div className="mt-5 w-full rounded-2xl border border-rule bg-card p-4 text-left space-y-3">
       {passkeyCode && (
-        <div className="rounded-xl bg-primary-pill/60 border border-primary/20 p-3.5 flex items-center justify-between gap-3">
-          <div className="min-w-0">
+        <div className="rounded-xl bg-primary-pill/60 border border-primary/20 p-3 sm:p-3.5 flex items-center justify-between gap-2.5 min-w-0">
+          <div className="min-w-0 flex-1">
             <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-primary block">
               One-Time Passkey Code
             </span>
-            <span className="mt-0.5 font-mono text-sm sm:text-base font-extrabold tracking-wider text-ink select-all block truncate">
+            <span className="mt-0.5 font-mono text-xs sm:text-base font-extrabold tracking-wider text-ink select-all block break-all">
               {passkeyCode}
             </span>
           </div>

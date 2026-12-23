@@ -18,54 +18,69 @@ function buildResolvedEmail({ reportTitle, category, resolutionNote, siteUrl }) 
   const heading = 'Bug Report Resolved'
   
   const formattedCategory = category ? category.charAt(0).toUpperCase() + category.slice(1) : 'General'
-  const customNote = resolutionNote 
-    ? `<div style="margin:20px 0;padding:16px;background:#1a281e;border-left:4px solid #2a5c34;border-radius:8px">
-         <p style="margin:0 0 6px;color:#a8f0bc;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px">Developer Note</p>
-         <p style="margin:0;color:#e8efe2;font-size:14px;line-height:1.5">${resolutionNote}</p>
+  const customNote = resolutionNote
+    ? `<div style="margin:18px 0 0;padding:14px 16px;background:#132a21;border:1px solid #1f4b38;border-radius:12px">
+         <p style="margin:0 0 4px;color:#6ee7b7;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px">Developer Note</p>
+         <p style="margin:0;color:#e5e9ee;font-size:13px;line-height:1.55">${resolutionNote}</p>
        </div>`
     : ''
 
   const html = `<!doctype html>
-<html><body style="margin:0;padding:32px 16px;background:#0e1610;font-family:'Plus Jakarta Sans',Inter,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif">
-  <table role="presentation" style="max-width:540px;margin:0 auto;background:#16241a;border:1px solid #2a4030;border-radius:24px;overflow:hidden">
+<html>
+<head><meta name="color-scheme" content="dark"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:36px 16px;background:#090a0b;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f4f6f8">
+  <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;max-width:520px;margin:0 auto;background:#121417;border:1px solid #262a30;border-radius:20px;overflow:hidden">
     <tr>
-      <td style="padding:36px 32px">
-        <div style="display:inline-block;padding:4px 12px;border-radius:999px;background:#1e3e24;color:#a8f0bc;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase">
-          ${SITE_NAME} Support
-        </div>
-        
-        <h1 style="margin:16px 0 8px;color:#ffffff;font-size:24px;font-weight:800;letter-spacing:-0.5px">
-          ${heading}
-        </h1>
-        
-        <p style="margin:0 0 16px;color:#9cb5a2;font-size:15px;line-height:1.6">
-          Thank you for taking the time to report this issue. The bug you submitted has been investigated, resolved, and closed by the developer.
+      <td style="padding:22px 28px;border-bottom:1px solid #1d2025;background:#0e1012">
+        <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%">
+          <tr>
+            <td style="vertical-align:middle">
+              <span style="color:#f4f6f8;font-size:16px;font-weight:800;letter-spacing:-0.3px">${SITE_NAME}</span>
+            </td>
+            <td style="text-align:right;vertical-align:middle">
+              <span style="display:inline-block;padding:4px 10px;border-radius:999px;background:#132a21;color:#6ee7b7;border:1px solid #1f4b38;font-size:10px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase">
+                Resolved
+              </span>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:30px 28px 32px">
+        <h1 style="margin:0 0 8px;color:#f4f6f8;font-size:22px;font-weight:800;letter-spacing:-0.4px">${heading}</h1>
+        <p style="margin:0 0 22px;color:#b4bcc6;font-size:14px;line-height:1.6">
+          Thank you for reporting this issue. It has been investigated, resolved, and closed by the developer.
         </p>
 
-        <div style="margin:20px 0;padding:16px;background:#101a12;border:1px solid #243829;border-radius:14px">
-          <p style="margin:0 0 4px;color:#7a9480;font-size:11px;font-weight:700;text-transform:uppercase">Issue Summary</p>
-          <p style="margin:0 0 8px;color:#ffffff;font-size:16px;font-weight:700">${reportTitle}</p>
-          <p style="margin:0;color:#9cb5a2;font-size:13px">Category: <strong style="color:#dcefce">${formattedCategory}</strong> &bull; Status: <strong style="color:#4ade80">Resolved</strong></p>
-        </div>
+        <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;background:#181b1f;border:1px solid #262a30;border-radius:14px">
+          <tr>
+            <td style="padding:16px 18px">
+              <p style="margin:0 0 4px;color:#7f8894;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px">Issue Summary</p>
+              <p style="margin:0 0 10px;color:#f4f6f8;font-size:15px;font-weight:700">${reportTitle}</p>
+              <p style="margin:0;color:#b4bcc6;font-size:12px">
+                Category: <strong style="color:#f4f6f8">${formattedCategory}</strong> &middot;
+                Status: <strong style="color:#34d399">Resolved</strong>
+              </p>
+            </td>
+          </tr>
+        </table>
 
         ${customNote}
 
-        <p style="margin:20px 0 0;color:#9cb5a2;font-size:14px;line-height:1.6">
-          The resolution is live or included in the latest app release. You can download or check the latest build below:
-        </p>
-
         <div style="margin-top:24px">
-          <a href="${siteUrl}/download" style="display:inline-block;background:#2a5c34;color:#ffffff;font-weight:700;text-decoration:none;padding:12px 26px;border-radius:999px;font-size:14px">
-            Download Latest Version
+          <a href="${siteUrl}/download" style="display:inline-block;background:#34d399;color:#052e1e;font-weight:800;text-decoration:none;padding:12px 24px;border-radius:999px;font-size:13px">
+            Download Latest Version &rarr;
           </a>
         </div>
       </td>
     </tr>
   </table>
-  <p style="max-width:540px;margin:20px auto 0;color:#5a7360;font-size:12px;text-align:center">
-    You received this notification because you submitted a bug report for ${SITE_NAME}.
+  <p style="max-width:520px;margin:18px auto 0;color:#5c6570;font-size:11px;text-align:center">
+    You received this because you submitted a bug report for ${SITE_NAME}.
   </p>
-</body></html>`
+</body>
+</html>`
 
   const text = `${heading}\n\nThank you for reporting this issue. The bug you reported has been resolved:\n"${reportTitle}" (${formattedCategory})\n\n${resolutionNote ? `Developer Note: ${resolutionNote}\n\n` : ''}You can download the latest version at: ${siteUrl}/download`
 

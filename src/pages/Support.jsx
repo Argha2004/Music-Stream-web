@@ -10,6 +10,8 @@ import {
   Sparkles,
   Lock,
   LogIn,
+  Copy,
+  Check,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import Sheet from '../components/Sheet'
@@ -24,25 +26,23 @@ const PRESET_AMOUNTS = [
   { amt: 100, label: 'Supporter' },
 ]
 
-
 export default function Support() {
   const { user } = useAuth()
   const [selectedAmount, setSelectedAmount] = useState(50)
   const [customAmount, setCustomAmount] = useState('')
   const [isCustom, setIsCustom] = useState(false)
+  const [copiedUpi, setCopiedUpi] = useState(false)
 
   const activeAmount = isCustom ? Number(customAmount) || 0 : selectedAmount
 
-  // Construct standard UPI Payment URI
-  const upiUri = activeAmount > 0
-    ? `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(
-        PAYEE_NAME
-      )}&am=${encodeURIComponent(activeAmount)}&cu=INR&tn=${encodeURIComponent(
-        'Support Zuno'
-      )}`
-    : `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(
-        PAYEE_NAME
-      )}&cu=INR&tn=${encodeURIComponent('Support Zuno')}`
+  const upiUri =
+    activeAmount > 0
+      ? `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(
+          PAYEE_NAME,
+        )}&am=${encodeURIComponent(activeAmount)}&cu=INR&tn=${encodeURIComponent('Support Zuno')}`
+      : `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(
+          PAYEE_NAME,
+        )}&cu=INR&tn=${encodeURIComponent('Support Zuno')}`
 
   function handleSelectPreset(amount) {
     setIsCustom(false)
@@ -55,107 +55,104 @@ export default function Support() {
     setIsCustom(true)
   }
 
+  function handleCopyUpi() {
+    navigator.clipboard?.writeText(UPI_ID).catch(() => {})
+    setCopiedUpi(true)
+    setTimeout(() => setCopiedUpi(false), 1800)
+  }
+
   return (
     <Sheet label="Support & Donate">
-      <Reveal className="max-w-3xl">
+      <Reveal className="max-w-2xl">
         <SectionLabel index={6}>Support Project</SectionLabel>
-        <h1 className="drawing-title mt-3 text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-ink">
+        <h1 className="drawing-title mt-2 sm:mt-3 text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-ink">
           Support Zuno
         </h1>
-        <p className="mt-2 text-sm sm:text-base lg:text-lg text-ink-2 leading-relaxed">
-          Zuno is 100% free, private, and ad-free. Your contributions directly fund
-          Cloudflare R2 APK distribution hosting, testing devices, and active development.
+        <p className="mt-2 text-xs sm:text-sm lg:text-base text-ink-2 leading-relaxed">
+          Zuno is free, private, and ad-free. Contributions help fund hosting, APK distribution,
+          testing devices, and ongoing development.
         </p>
       </Reveal>
 
-      {/* Main Interactive Support Section */}
-      <section className="mt-7 sm:mt-12">
+      <section className="mt-6 sm:mt-10 min-w-0">
         {!user ? (
-          /* Sign-In Required Gate Card */
-          <div className="rounded-2xl sm:rounded-3xl border border-rule bg-card p-5 sm:p-10 text-center max-w-xl mx-auto shadow-sm">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-pill text-primary shadow-xs">
+          <div className="rounded-2xl sm:rounded-3xl border border-rule bg-card-subtle/40 p-5 sm:p-10 text-center max-w-lg mx-auto">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-pill text-primary ring-1 ring-primary/20">
               <Lock className="h-6 w-6" />
             </div>
-
-            <span className="mt-4 inline-block font-mono text-[11px] font-bold uppercase tracking-wider text-primary">
+            <span className="mt-4 inline-block font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-primary">
               Authentication Required
             </span>
-
-            <h2 className="mt-1 font-display text-xl sm:text-2xl font-bold text-ink">
+            <h2 className="mt-1 font-display text-lg sm:text-2xl font-bold text-ink">
               Sign in to support Zuno
             </h2>
-            <p className="mt-2 text-xs sm:text-sm text-ink-2 leading-relaxed max-w-md mx-auto">
-              Please sign in with your account to view the UPI QR code and make a contribution.
+            <p className="mt-2 text-xs sm:text-sm text-ink-2 leading-relaxed">
+              Sign in with your account to view the UPI QR code and contribute.
             </p>
-
-            <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <div className="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 sm:gap-3">
               <Link
                 to="/login"
                 state={{ from: '/support' }}
-                className="btn btn-primary w-full sm:w-auto px-6 py-3 text-sm font-semibold flex items-center justify-center gap-2 shadow-sm hover:shadow-md transition-all"
+                className="btn btn-primary w-full sm:w-auto px-6 py-3 text-xs sm:text-sm font-bold flex items-center justify-center gap-2"
               >
-                <LogIn className="h-4 w-4" />
+                <LogIn className="h-4 w-4 shrink-0" />
                 <span>Sign in to continue</span>
               </Link>
               <Link
                 to="/signup"
-                className="btn btn-secondary w-full sm:w-auto px-6 py-3 text-sm font-semibold flex items-center justify-center gap-2 transition-all"
+                className="btn btn-line w-full sm:w-auto px-6 py-3 text-xs sm:text-sm font-semibold flex items-center justify-center"
               >
                 <span>Request access</span>
               </Link>
             </div>
-
-            <p className="mt-4 text-[11px] text-ink-3">
-              New to Zuno? Create an account to get approved.
-            </p>
           </div>
         ) : (
-          /* Signed-In: Full Interactive Payment Section */
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
-            {/* Column 1: Choose Amount & UPI Options (lg:col-span-7) */}
-            <div className="lg:col-span-7 flex flex-col gap-5">
-              <div className="rounded-2xl sm:rounded-3xl border border-rule bg-card p-3.5 sm:p-7 shadow-xs">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-8 items-start">
+            {/* Left: Amount Picker */}
+            <div className="lg:col-span-7 min-w-0">
+              <div className="rounded-2xl sm:rounded-3xl border border-rule bg-card-subtle/40 p-4 sm:p-7 space-y-5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[11px] sm:text-xs font-bold uppercase tracking-wider text-primary">
-                    Step 1: Choose Amount
+                  <span className="font-mono text-[10px] sm:text-xs font-bold uppercase tracking-wider text-primary">
+                    Step 1 · Choose Amount
                   </span>
-                  <span className="text-[11px] font-semibold text-ink-3 font-mono">
+                  <span className="rounded-full bg-card border border-rule px-2.5 py-0.5 text-[10px] font-mono font-bold text-ink-3">
                     INR (₹)
                   </span>
                 </div>
 
-                <h2 className="font-display text-lg sm:text-2xl font-bold text-ink mt-1.5 sm:mt-2">
-                  Select your contribution
-                </h2>
-                <p className="text-xs sm:text-sm text-ink-2 mt-1">
-                  Pick a preset or enter any custom amount you wish to support with.
-                </p>
+                <div>
+                  <h2 className="font-display text-lg sm:text-2xl font-bold text-ink">
+                    Select your contribution
+                  </h2>
+                  <p className="text-xs sm:text-sm text-ink-2 mt-1">
+                    Pick a preset or enter any custom amount.
+                  </p>
+                </div>
 
-                {/* Preset Buttons - 20, 50, 100 */}
-                <div className="grid grid-cols-3 gap-1.5 sm:gap-3.5 mt-3.5 sm:mt-5">
+                <div className="grid grid-cols-3 gap-2 sm:gap-3">
                   {PRESET_AMOUNTS.map(({ amt, label }) => {
-                    const isCurrent = !isCustom && selectedAmount === amt
+                    const active = !isCustom && selectedAmount === amt
                     return (
                       <button
                         key={amt}
                         type="button"
                         onClick={() => handleSelectPreset(amt)}
-                        className={`relative flex flex-col items-center justify-center py-2 px-1 sm:py-4 sm:px-3 rounded-xl sm:rounded-2xl border transition-all cursor-pointer ${
-                          isCurrent
-                            ? 'border-primary bg-primary-pill shadow-xs ring-2 ring-primary/20 scale-[1.01]'
-                            : 'border-rule bg-card-subtle hover:bg-hover hover:border-primary/40'
+                        className={`flex flex-col items-center justify-center py-3 sm:py-4 px-2 rounded-2xl border transition-all cursor-pointer min-w-0 ${
+                          active
+                            ? 'border-primary bg-primary-pill ring-2 ring-primary/20 shadow-xs'
+                            : 'border-rule bg-card hover:bg-card-hover hover:border-primary/40'
                         }`}
                       >
                         <span
-                          className={`font-display text-base sm:text-2xl lg:text-3xl font-extrabold ${
-                            isCurrent ? 'text-primary-pill-text' : 'text-ink'
+                          className={`font-display text-lg sm:text-2xl font-extrabold ${
+                            active ? 'text-primary-pill-text' : 'text-ink'
                           }`}
                         >
                           ₹{amt}
                         </span>
                         <span
-                          className={`text-[9px] sm:text-xs font-semibold mt-0.5 sm:mt-1 ${
-                            isCurrent ? 'text-primary' : 'text-ink-3'
+                          className={`text-[10px] sm:text-xs font-semibold mt-0.5 truncate max-w-full ${
+                            active ? 'text-primary' : 'text-ink-3'
                           }`}
                         >
                           {label}
@@ -165,9 +162,8 @@ export default function Support() {
                   })}
                 </div>
 
-                {/* Custom amount input */}
-                <div className="mt-4 pt-3.5 border-t border-rule/60">
-                  <label htmlFor="custom-amt" className="block text-xs font-semibold text-ink-2 mb-1.5">
+                <div>
+                  <label htmlFor="custom-amt" className="field-label">
                     Or enter custom amount (₹)
                   </label>
                   <div className="relative">
@@ -182,130 +178,125 @@ export default function Support() {
                       value={customAmount}
                       onChange={handleCustomChange}
                       onFocus={() => setIsCustom(true)}
-                      className={`w-full rounded-xl sm:rounded-2xl border pl-8 pr-4 py-2 sm:py-2.5 text-sm sm:text-base font-semibold transition-all outline-none bg-sheet ${
+                      className={`w-full rounded-xl sm:rounded-2xl border pl-8 pr-4 py-2.5 text-sm sm:text-base font-semibold outline-none bg-card transition-all ${
                         isCustom && customAmount
                           ? 'border-primary ring-2 ring-primary/20 text-ink'
-                          : 'border-rule text-ink placeholder:text-ink-3/50'
+                          : 'border-rule text-ink placeholder:text-ink-3/60'
                       }`}
                     />
                   </div>
                 </div>
 
-                {/* Mobile-Only One-Tap UPI App Button */}
-                <div className="mt-4 block lg:hidden">
+                <div className="block lg:hidden">
                   <a
                     href={upiUri}
-                    className="btn btn-primary w-full py-3 flex items-center justify-center gap-2 font-bold text-sm shadow-sm active:scale-95 transition-all"
+                    className="btn btn-primary w-full py-3 flex items-center justify-center gap-2 font-bold text-sm shadow-sm"
                   >
-                    <Smartphone className="h-4 w-4" />
-                    <span>Pay ₹{activeAmount || 50} via UPI App</span>
-                    <ArrowRight className="h-4 w-4" />
+                    <Smartphone className="h-4 w-4 shrink-0" />
+                    <span>Pay ₹{activeAmount || 50} via UPI</span>
+                    <ArrowRight className="h-4 w-4 shrink-0" />
                   </a>
-                  <p className="mt-1.5 text-[10px] sm:text-[11px] text-center text-ink-3">
-                    Opens Google Pay, PhonePe, Paytm, or BHIM directly
-                  </p>
                 </div>
-                {/* Supported UPI Apps in one line */}
-                <p className="mt-4 pt-3 border-t border-rule/60 text-[11px] sm:text-xs text-ink-3 leading-relaxed">
-                  <span className="font-semibold text-ink-2">Supported UPI Apps:</span> Google Pay, PhonePe, Paytm, BHIM UPI, CRED, Navi &amp; all Indian bank apps.
+
+                <p className="pt-3 border-t border-rule/60 text-[11px] sm:text-xs text-ink-3 leading-relaxed">
+                  <span className="font-semibold text-ink-2">Supported apps:</span> Google Pay,
+                  PhonePe, Paytm, BHIM UPI, CRED, Navi &amp; all Indian bank apps.
                 </p>
               </div>
             </div>
 
-            {/* Column 2: Live Generated QR Code (lg:col-span-5) */}
-            <div className="lg:col-span-5 flex flex-col items-center w-full">
-              <div className="w-full rounded-2xl sm:rounded-3xl border border-rule bg-card p-3.5 sm:p-7 flex flex-col items-center shadow-md">
-                <div className="w-full flex items-center justify-between pb-3 border-b border-rule">
-                  <div className="flex items-center gap-2">
-                    <div className="h-2 w-2 rounded-full bg-primary animate-pulse" />
-                    <span className="font-mono text-xs font-bold uppercase tracking-wider text-ink">
+            {/* Right: QR Code Card */}
+            <div className="lg:col-span-5 min-w-0 w-full">
+              <div className="rounded-2xl sm:rounded-3xl border border-rule bg-card-subtle/40 p-4 sm:p-6 flex flex-col items-center">
+                <div className="w-full flex items-center justify-between pb-3 border-b border-rule gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="h-2 w-2 rounded-full bg-primary animate-pulse shrink-0" />
+                    <span className="font-mono text-[11px] sm:text-xs font-bold uppercase tracking-wider text-ink truncate">
                       Scan &amp; Pay
                     </span>
                   </div>
-                  <span className="font-display text-xs sm:text-sm font-extrabold text-primary bg-primary-pill px-3 py-1 rounded-full border border-primary/20">
-                    {activeAmount > 0 ? `₹${activeAmount}` : 'Any Amount'}
+                  <span className="font-display text-xs font-extrabold text-primary bg-primary-pill px-2.5 py-0.5 rounded-full border border-primary/20 shrink-0">
+                    {activeAmount > 0 ? `₹${activeAmount}` : 'Any'}
                   </span>
                 </div>
 
-                {/* The QR Code Card Frame */}
-                <div className="mt-4 sm:mt-5 p-3 sm:p-4 rounded-2xl bg-white border border-black/10 shadow-inner flex flex-col items-center justify-center">
-                  <div className="w-[140px] h-[140px] sm:w-[200px] sm:h-[200px] flex items-center justify-center">
-                    <QRCodeSVG
-                      value={upiUri}
-                      size={200}
-                      level="M"
-                      includeMargin={false}
-                      fgColor="#152018"
-                      bgColor="#ffffff"
-                      className="w-full h-full max-w-full max-h-full rounded-md"
-                    />
+                <div className="mt-4 sm:mt-5 p-3 sm:p-4 rounded-2xl bg-white border border-black/10 shadow-sm w-full max-w-[200px] sm:max-w-[228px] aspect-square flex items-center justify-center">
+                  <QRCodeSVG
+                    value={upiUri}
+                    size={200}
+                    level="M"
+                    includeMargin={false}
+                    fgColor="#111827"
+                    bgColor="#ffffff"
+                    className="w-full h-full"
+                  />
+                </div>
+
+                <div className="mt-4 w-full rounded-xl bg-card border border-rule px-3 py-2.5 flex items-center justify-between gap-2 min-w-0">
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-mono uppercase tracking-wider text-ink-3">
+                      {PAYEE_NAME}
+                    </p>
+                    <p className="font-mono text-xs font-semibold text-ink break-all select-all">
+                      {UPI_ID}
+                    </p>
                   </div>
+                  <button
+                    type="button"
+                    onClick={handleCopyUpi}
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-card-subtle border border-rule text-ink-2 hover:text-primary transition-colors cursor-pointer"
+                    title="Copy UPI ID"
+                  >
+                    {copiedUpi ? <Check className="h-3.5 w-3.5 text-primary" /> : <Copy className="h-3.5 w-3.5" />}
+                  </button>
                 </div>
 
-                <div className="mt-3 text-center">
-                  <p className="font-mono text-xs text-ink-3">
-                    Payee: <span className="text-ink font-semibold">{PAYEE_NAME}</span>
-                  </p>
-                  <p className="font-mono text-[11px] text-ink-3 mt-0.5 break-all">{UPI_ID}</p>
-                </div>
-
-                {/* Desktop / Tablet Direct Pay Button */}
                 <a
                   href={upiUri}
-                  className="btn btn-primary w-full mt-4 py-3 sm:py-3.5 hidden lg:flex items-center justify-center gap-2 font-semibold text-sm shadow-sm"
+                  className="btn btn-primary w-full mt-4 py-3 hidden lg:flex items-center justify-center gap-2 font-bold text-sm"
                 >
-                  <Smartphone className="h-4 w-4" />
+                  <Smartphone className="h-4 w-4 shrink-0" />
                   <span>Pay ₹{activeAmount || 50} via UPI App</span>
                 </a>
-
-                <p className="mt-2.5 text-[10px] sm:text-[11px] text-center text-ink-3 leading-snug">
-                  Scan using any UPI camera or QR scanner from any Indian banking app.
-                </p>
               </div>
             </div>
           </div>
         )}
 
-        {/* Full-width "Where does your support go?" Section Below */}
-        <div className="mt-6 sm:mt-10 rounded-2xl sm:rounded-3xl border border-rule bg-card p-3.5 sm:p-7 shadow-2xs">
+        {/* Where support goes */}
+        <div className="mt-6 sm:mt-10 rounded-2xl sm:rounded-3xl border border-rule bg-card-subtle/30 p-4 sm:p-7">
           <div className="flex items-center gap-2">
-            <Heart className="h-4 w-4 text-primary fill-primary" />
+            <Heart className="h-4 w-4 text-primary fill-primary shrink-0" />
             <h3 className="font-display text-base sm:text-lg font-bold text-ink">
               Where does your support go?
             </h3>
           </div>
-          <p className="mt-1 text-xs sm:text-sm text-ink-3">
-            Every rupee contributed directly sustains independent open-source development.
-          </p>
-
-          <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
-            <div className="rounded-xl sm:rounded-2xl border border-rule/70 bg-card-subtle/60 p-3.5 sm:p-4">
+          <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+            <div className="rounded-2xl border border-rule/80 bg-card p-3.5 sm:p-4">
               <div className="flex items-center gap-2 text-ink font-bold text-xs sm:text-sm">
                 <Server className="h-4 w-4 text-primary shrink-0" />
                 <span>Hosting &amp; Storage</span>
               </div>
               <p className="mt-1.5 text-xs text-ink-2 leading-relaxed">
-                Powers Cloudflare R2 storage for fast, reliable global APK downloads and real-time in-app update checks.
+                Funds Cloudflare R2 APK distribution and real-time in-app update checks.
               </p>
             </div>
-
-            <div className="rounded-xl sm:rounded-2xl border border-rule/70 bg-card-subtle/60 p-3.5 sm:p-4">
+            <div className="rounded-2xl border border-rule/80 bg-card p-3.5 sm:p-4">
               <div className="flex items-center gap-2 text-ink font-bold text-xs sm:text-sm">
                 <ShieldCheck className="h-4 w-4 text-primary shrink-0" />
                 <span>100% Ad &amp; Tracker Free</span>
               </div>
               <p className="mt-1.5 text-xs text-ink-2 leading-relaxed">
-                Guarantees zero commercial advertising, zero tracking SDKs, and zero monetization of user listening data.
+                Keeps Zuno free of ads, tracking SDKs, and data monetization.
               </p>
             </div>
-
-            <div className="rounded-xl sm:rounded-2xl border border-rule/70 bg-card-subtle/60 p-3.5 sm:p-4">
+            <div className="rounded-2xl border border-rule/80 bg-card p-3.5 sm:p-4">
               <div className="flex items-center gap-2 text-ink font-bold text-xs sm:text-sm">
                 <Sparkles className="h-4 w-4 text-primary shrink-0" />
-                <span>Active Native Dev</span>
+                <span>Active Development</span>
               </div>
               <p className="mt-1.5 text-xs text-ink-2 leading-relaxed">
-                Enables ongoing improvements to the Kotlin engine, real 10-band equalizer, synced lyrics, and liquid glass UI.
+                Supports new features, audio tuning, testing devices, and faster bug fixes.
               </p>
             </div>
           </div>

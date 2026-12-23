@@ -21,66 +21,86 @@ function buildPasswordChangedEmail({ userEmail, changedAt, siteUrl }) {
   const dateStr = changedAt ? new Date(changedAt).toUTCString() : new Date().toUTCString()
 
   const html = `<!doctype html>
-<html><body style="margin:0;padding:32px 16px;background:#0e1610;font-family:'Plus Jakarta Sans',Inter,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif">
-  <table role="presentation" style="max-width:540px;margin:0 auto;background:#16241a;border:1px solid #2a4030;border-radius:24px;overflow:hidden">
+<html>
+<head><meta name="color-scheme" content="dark"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:36px 16px;background:#090a0b;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f4f6f8">
+  <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;max-width:520px;margin:0 auto;background:#121417;border:1px solid #262a30;border-radius:20px;overflow:hidden">
     <tr>
-      <td style="padding:36px 32px">
-        <div style="display:inline-block;padding:4px 12px;border-radius:999px;background:#1e3e24;color:#a8f0bc;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase">
-          ${SITE_NAME} Security
-        </div>
-        
-        <h1 style="margin:16px 0 8px;color:#ffffff;font-size:24px;font-weight:800;letter-spacing:-0.5px">
-          Password Changed Successfully
+      <td style="padding:22px 28px;border-bottom:1px solid #1d2025;background:#0e1012">
+        <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%">
+          <tr>
+            <td style="vertical-align:middle">
+              <span style="color:#f4f6f8;font-size:16px;font-weight:800;letter-spacing:-0.3px">${SITE_NAME}</span>
+            </td>
+            <td style="text-align:right;vertical-align:middle">
+              <span style="display:inline-block;padding:4px 10px;border-radius:999px;background:#132a21;color:#6ee7b7;border:1px solid #1f4b38;font-size:10px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase">
+                Security
+              </span>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:30px 28px 32px">
+        <h1 style="margin:0 0 8px;color:#f4f6f8;font-size:22px;font-weight:800;letter-spacing:-0.4px">
+          Password Changed
         </h1>
-        
-        <p style="margin:0 0 20px;color:#9cb5a2;font-size:15px;line-height:1.6">
-          The password for your ${SITE_NAME} account was recently changed.
+        <p style="margin:0 0 22px;color:#b4bcc6;font-size:14px;line-height:1.6">
+          The password for your ${SITE_NAME} account was updated successfully.
         </p>
 
-        <div style="margin:20px 0;padding:18px 20px;background:#101a12;border:1px solid #243829;border-radius:14px">
-          <p style="margin:0 0 4px;color:#7a9480;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px">Account</p>
-          <p style="margin:0 0 12px;color:#ffffff;font-size:16px;font-weight:700;font-family:monospace;word-break:break-all">${userEmail}</p>
-          
-          <table role="presentation" style="width:100%;border-collapse:collapse;margin-top:8px">
-            <tr>
-              <td style="padding:4px 0;color:#7a9480;font-size:12px">Time of Change:</td>
-              <td style="padding:4px 0;color:#e8efe2;font-size:12px;font-family:monospace;text-align:right">${dateStr}</td>
-            </tr>
-            <tr>
-              <td style="padding:4px 0;color:#7a9480;font-size:12px">Status:</td>
-              <td style="padding:4px 0;color:#4ade80;font-size:12px;font-weight:700;text-align:right">Updated &amp; Active</td>
-            </tr>
-          </table>
-        </div>
-
-        <p style="margin:20px 0 0;color:#9cb5a2;font-size:14px;line-height:1.6">
-          If you made this change, you do not need to take any action. You can now sign in with your new password.
-        </p>
+        <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;background:#181b1f;border:1px solid #262a30;border-radius:14px">
+          <tr>
+            <td style="padding:16px 18px;border-bottom:1px solid #22262c">
+              <p style="margin:0 0 4px;color:#7f8894;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px">Account</p>
+              <p style="margin:0;color:#f4f6f8;font-size:15px;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all">
+                <a href="mailto:${userEmail}" style="color:#f4f6f8 !important;text-decoration:none !important;pointer-events:none">${userEmail}</a>
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:12px 18px">
+              <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%">
+                <tr>
+                  <td style="padding:4px 0;color:#7f8894;font-size:12px">Time</td>
+                  <td style="padding:4px 0;color:#d6dce3;font-size:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;text-align:right">${dateStr}</td>
+                </tr>
+                <tr>
+                  <td style="padding:4px 0;color:#7f8894;font-size:12px">Status</td>
+                  <td style="padding:4px 0;text-align:right">
+                    <span style="display:inline-block;padding:2px 8px;border-radius:999px;background:#132a21;color:#34d399;font-size:11px;font-weight:700">Updated &amp; Active</span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
 
         <div style="margin-top:24px">
-          <a href="${siteUrl}/login" style="display:inline-block;background:#2a5c34;color:#ffffff;font-weight:700;text-decoration:none;padding:13px 28px;border-radius:999px;font-size:14px">
-            Sign in to ${SITE_NAME}
+          <a href="${siteUrl}/login" style="display:inline-block;background:#34d399;color:#052e1e;font-weight:800;text-decoration:none;padding:12px 24px;border-radius:999px;font-size:13px">
+            Sign in to ${SITE_NAME} &rarr;
           </a>
         </div>
 
-        <div style="margin-top:28px;padding-top:20px;border-top:1px solid #243829">
-          <p style="margin:0;color:#ef4444;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px">
-            Didn't make this change?
+        <div style="margin-top:24px;padding:14px 16px;background:#2d161b;border:1px solid #57222d;border-radius:12px">
+          <p style="margin:0 0 4px;color:#fda4af;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px">
+            Didn&apos;t make this change?
           </p>
-          <p style="margin:6px 0 0;color:#9cb5a2;font-size:13px;line-height:1.5">
-            If you did not request or perform this password update, someone else may have accessed your account.
-            Please reach out to support immediately at
-            <a href="mailto:${DEVELOPER_EMAIL}" style="color:#a8f0bc;text-decoration:underline">${DEVELOPER_EMAIL}</a>
-            or <a href="${siteUrl}/report" style="color:#a8f0bc;text-decoration:underline">submit an urgent security report</a>.
+          <p style="margin:0;color:#e5d2d6;font-size:12px;line-height:1.55">
+            Contact support immediately at
+            <a href="mailto:${DEVELOPER_EMAIL}" style="color:#ffffff;text-decoration:underline">${DEVELOPER_EMAIL}</a>
+            or <a href="${siteUrl}/report" style="color:#ffffff;text-decoration:underline">submit a security report</a>.
           </p>
         </div>
       </td>
     </tr>
   </table>
-  <p style="max-width:540px;margin:20px auto 0;color:#607765;font-size:12px;text-align:center">
-    This security alert was sent automatically by ${SITE_NAME}.
+  <p style="max-width:520px;margin:18px auto 0;color:#5c6570;font-size:11px;text-align:center">
+    Automated security alert from ${SITE_NAME}.
   </p>
-</body></html>`
+</body>
+</html>`
 
   const text = `[${SITE_NAME}] Security Notice: Password Changed\n\nThe password for your ${SITE_NAME} account (${userEmail}) was changed successfully on ${dateStr}.\n\nIf you made this change, you can sign in with your new password at: ${siteUrl}/login\n\nIf you did NOT make this change, please contact ${DEVELOPER_EMAIL} or report an issue immediately at: ${siteUrl}/report\n`
 

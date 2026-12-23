@@ -34,24 +34,49 @@ function buildEmail({ status, siteUrl }) {
     ? `Your request to access ${SITE_NAME} has been approved. You can now sign in and download the app.`
     : `Your account approval status for ${SITE_NAME} was rejected by the administrator. Your account has been removed. You can sign up again and submit a new approval request to the admin.`
 
+  const badgeBg = approved ? '#132a21' : '#2d161b'
+  const badgeColor = approved ? '#6ee7b7' : '#fda4af'
+  const badgeBorder = approved ? '#1f4b38' : '#57222d'
+  const badgeText = approved ? 'Approved' : 'Rejected'
+
   const button = approved
-    ? `<a href="${siteUrl}/login" style="display:inline-block;background:#386A20;color:#FFFFFF;font-weight:700;text-decoration:none;padding:13px 28px;border-radius:999px;margin-top:24px">Sign in to ${SITE_NAME}</a>`
-    : `<a href="${siteUrl}/signup" style="display:inline-block;background:#BA1A1A;color:#FFFFFF;font-weight:700;text-decoration:none;padding:13px 28px;border-radius:999px;margin-top:24px">Sign up again on ${SITE_NAME}</a>`
+    ? `<a href="${siteUrl}/login" style="display:inline-block;background:#34d399;color:#052e1e;font-weight:800;text-decoration:none;padding:12px 24px;border-radius:999px;font-size:13px">Sign in to ${SITE_NAME} &rarr;</a>`
+    : `<a href="${siteUrl}/signup" style="display:inline-block;background:#e11d48;color:#ffffff;font-weight:800;text-decoration:none;padding:12px 24px;border-radius:999px;font-size:13px">Request access again &rarr;</a>`
 
   const html = `<!doctype html>
-<html><body style="margin:0;padding:32px 16px;background:#0B0B10;font-family:Inter,Segoe UI,system-ui,sans-serif">
-  <table role="presentation" style="max-width:520px;margin:0 auto;background:#121218;border:1px solid #26262F;border-radius:16px">
-    <tr><td style="padding:36px">
-      <p style="margin:0;color:${approved ? '#78C587' : '#FFB4AB'};font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase">${SITE_NAME}</p>
-      <h1 style="margin:14px 0 0;color:#F8FAFC;font-size:24px;font-weight:800">${heading}</h1>
-      <p style="margin:16px 0 0;color:#9CA3AF;font-size:15px;line-height:1.6">${body}</p>
-      ${button}
-    </td></tr>
+<html>
+<head><meta name="color-scheme" content="dark"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:36px 16px;background:#090a0b;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f4f6f8">
+  <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;max-width:520px;margin:0 auto;background:#121417;border:1px solid #262a30;border-radius:20px;overflow:hidden">
+    <tr>
+      <td style="padding:22px 28px;border-bottom:1px solid #1d2025;background:#0e1012">
+        <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%">
+          <tr>
+            <td style="vertical-align:middle">
+              <span style="color:#f4f6f8;font-size:16px;font-weight:800;letter-spacing:-0.3px">${SITE_NAME}</span>
+            </td>
+            <td style="text-align:right;vertical-align:middle">
+              <span style="display:inline-block;padding:4px 10px;border-radius:999px;background:${badgeBg};color:${badgeColor};border:1px solid ${badgeBorder};font-size:10px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase">
+                ${badgeText}
+              </span>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:30px 28px 32px">
+        <h1 style="margin:0 0 8px;color:#f4f6f8;font-size:22px;font-weight:800;letter-spacing:-0.4px">${heading}</h1>
+        <p style="margin:0 0 24px;color:#b4bcc6;font-size:14px;line-height:1.65">${body}</p>
+        ${button}
+      </td>
+    </tr>
   </table>
-  <p style="max-width:520px;margin:20px auto 0;color:#6B7280;font-size:12px;text-align:center">
+  <p style="max-width:520px;margin:18px auto 0;color:#5c6570;font-size:11px;text-align:center">
     You received this because you requested access to ${SITE_NAME}.
   </p>
-</body></html>`
+</body>
+</html>`
 
   const text = `${heading}\n\n${body}\n\n${approved ? `${siteUrl}/login` : `${siteUrl}/signup`}`
   return { subject, html, text }

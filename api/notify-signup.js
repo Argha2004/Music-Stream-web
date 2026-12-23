@@ -23,58 +23,79 @@ function buildAdminSignupEmail({ userEmail, requestedAt, siteUrl }) {
     : new Date().toUTCString()
 
   const html = `<!doctype html>
-<html><body style="margin:0;padding:32px 16px;background:#0e1610;font-family:'Plus Jakarta Sans',Inter,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif">
-  <table role="presentation" style="max-width:540px;margin:0 auto;background:#16241a;border:1px solid #2a4030;border-radius:24px;overflow:hidden">
+<html>
+<head><meta name="color-scheme" content="dark"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:36px 16px;background:#090a0b;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f4f6f8">
+  <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;max-width:520px;margin:0 auto;background:#121417;border:1px solid #262a30;border-radius:20px;overflow:hidden">
     <tr>
-      <td style="padding:36px 32px">
-        <div style="display:inline-block;padding:4px 12px;border-radius:999px;background:#1e3e24;color:#a8f0bc;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase">
-          ${SITE_NAME} Admin Alert
-        </div>
-        
-        <h1 style="margin:16px 0 8px;color:#ffffff;font-size:24px;font-weight:800;letter-spacing:-0.5px">
+      <td style="padding:22px 28px;border-bottom:1px solid #1d2025;background:#0e1012">
+        <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%">
+          <tr>
+            <td style="vertical-align:middle">
+              <span style="color:#f4f6f8;font-size:16px;font-weight:800;letter-spacing:-0.3px">${SITE_NAME}</span>
+            </td>
+            <td style="text-align:right;vertical-align:middle">
+              <span style="display:inline-block;padding:4px 10px;border-radius:999px;background:#132a21;color:#6ee7b7;border:1px solid #1f4b38;font-size:10px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase">
+                Admin Alert
+              </span>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:30px 28px 32px">
+        <h1 style="margin:0 0 8px;color:#f4f6f8;font-size:22px;font-weight:800;letter-spacing:-0.4px">
           New Access Request
         </h1>
-        
-        <p style="margin:0 0 20px;color:#9cb5a2;font-size:15px;line-height:1.6">
-          A new user has registered an account and is awaiting your approval to access ${SITE_NAME}.
+        <p style="margin:0 0 22px;color:#b4bcc6;font-size:14px;line-height:1.6">
+          A new user has registered and is awaiting your approval to access ${SITE_NAME}.
         </p>
 
-        <div style="margin:20px 0;padding:18px 20px;background:#101a12;border:1px solid #243829;border-radius:14px">
-          <p style="margin:0 0 4px;color:#7a9480;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px">Applicant Email</p>
-          <p style="margin:0 0 12px;color:#ffffff;font-size:17px;font-weight:700;font-family:monospace;word-break:break-all">${userEmail}</p>
-          
-          <table role="presentation" style="width:100%;border-collapse:collapse;margin-top:8px">
-            <tr>
-              <td style="padding:4px 0;color:#7a9480;font-size:12px">Requested At:</td>
-              <td style="padding:4px 0;color:#e8efe2;font-size:12px;font-family:monospace;text-align:right">${dateStr}</td>
-            </tr>
-            <tr>
-              <td style="padding:4px 0;color:#7a9480;font-size:12px">Current Status:</td>
-              <td style="padding:4px 0;color:#fbbf24;font-size:12px;font-weight:700;text-align:right">Pending Approval</td>
-            </tr>
-          </table>
-        </div>
-
-        <p style="margin:20px 0 0;color:#9cb5a2;font-size:14px;line-height:1.6">
-          You can review, approve, or refuse this access request in the Admin Dashboard:
-        </p>
+        <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;background:#181b1f;border:1px solid #262a30;border-radius:14px">
+          <tr>
+            <td style="padding:16px 18px;border-bottom:1px solid #22262c">
+              <p style="margin:0 0 4px;color:#7f8894;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px">Applicant Email</p>
+              <p style="margin:0;color:#f4f6f8;font-size:15px;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all;text-decoration:none">
+                <a href="mailto:${userEmail}" style="color:#f4f6f8 !important;text-decoration:none !important;pointer-events:none">${userEmail}</a>
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:12px 18px">
+              <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%">
+                <tr>
+                  <td style="padding:4px 0;color:#7f8894;font-size:12px">Requested</td>
+                  <td style="padding:4px 0;color:#d6dce3;font-size:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;text-align:right">${dateStr}</td>
+                </tr>
+                <tr>
+                  <td style="padding:4px 0;color:#7f8894;font-size:12px">Status</td>
+                  <td style="padding:4px 0;text-align:right">
+                    <span style="display:inline-block;padding:2px 8px;border-radius:999px;background:#292110;color:#fbbf24;font-size:11px;font-weight:700">Pending Approval</span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
 
         <div style="margin-top:24px">
-          <a href="${siteUrl}/admin" style="display:inline-block;background:#2a5c34;color:#ffffff;font-weight:700;text-decoration:none;padding:13px 28px;border-radius:999px;font-size:14px">
-            Open Admin Dashboard
+          <a href="${siteUrl}/admin" style="display:inline-block;background:#34d399;color:#052e1e;font-weight:800;text-decoration:none;padding:12px 24px;border-radius:999px;font-size:13px">
+            Open Admin Dashboard &rarr;
           </a>
         </div>
 
-        <p style="margin:24px 0 0;color:#607765;font-size:12px;line-height:1.5">
-          Tip: Once approved, the user will be able to sign in and download the latest Zuno APK.
+        <p style="margin:20px 0 0;color:#7f8894;font-size:12px;line-height:1.5">
+          Once approved, the user can immediately sign in and download the latest ${SITE_NAME} APK.
         </p>
       </td>
     </tr>
   </table>
-  <p style="max-width:540px;margin:20px auto 0;color:#607765;font-size:12px;text-align:center">
-    Sent by ${SITE_NAME} System to Administrator (${DEVELOPER_EMAIL})
+  <p style="max-width:520px;margin:18px auto 0;color:#5c6570;font-size:11px;text-align:center">
+    Sent by ${SITE_NAME} to Administrator (${DEVELOPER_EMAIL})
   </p>
-</body></html>`
+</body>
+</html>`
 
   const text = `[${SITE_NAME}] New Access Request\n\nA new user has registered an account and is awaiting your approval.\n\n- Email: ${userEmail}\n- Requested: ${dateStr}\n- Status: Pending Approval\n\nOpen Admin Dashboard to review & approve:\n${siteUrl}/admin\n`
 

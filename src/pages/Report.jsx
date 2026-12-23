@@ -8,9 +8,11 @@ import {
   Tag,
   Send,
   ArrowLeft,
-  Sparkles,
   HelpCircle,
   ShieldCheck,
+  Sparkles,
+  Clock,
+  Mail,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { submitBugReport, fetchLatestRelease } from '../lib/supabase'
@@ -30,10 +32,10 @@ const CATEGORIES = [
 ]
 
 const SEVERITIES = [
-  { id: 'low', label: 'Low', desc: 'Cosmetic or minor' },
-  { id: 'medium', label: 'Medium', desc: 'Normal functionality issue' },
-  { id: 'high', label: 'High', desc: 'Major feature broken' },
-  { id: 'critical', label: 'Critical', desc: 'App crashes or stops audio' },
+  { id: 'low', label: 'Low', desc: 'Minor or cosmetic', dot: 'bg-blue-500' },
+  { id: 'medium', label: 'Medium', desc: 'Normal bug', dot: 'bg-amber-500' },
+  { id: 'high', label: 'High', desc: 'Feature broken', dot: 'bg-orange-500' },
+  { id: 'critical', label: 'Critical', desc: 'Crash / no audio', dot: 'bg-red-500' },
 ]
 
 export default function Report() {
@@ -45,20 +47,16 @@ export default function Report() {
   const [description, setDescription] = useState('')
   const [stepsToReproduce, setStepsToReproduce] = useState('')
   const [deviceInfo, setDeviceInfo] = useState('')
-  const [appVersion, setAppVersion] = useState('3.0.2')
+  const [appVersion, setAppVersion] = useState('5.2.0')
 
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState(null)
 
-  // Pre-fill email from auth user if available
   useEffect(() => {
-    if (user?.email) {
-      setEmail(user.email)
-    }
+    if (user?.email) setEmail(user.email)
   }, [user])
 
-  // Pre-fill latest version
   useEffect(() => {
     fetchLatestRelease()
       .then((rel) => {
@@ -67,14 +65,12 @@ export default function Report() {
       .catch(() => {})
   }, [])
 
-  // Auto-detect device model if possible
   useEffect(() => {
     try {
       const ua = navigator.userAgent
       if (/Android/i.test(ua)) {
-        const match = ua.match(/Android\s+([0-9\.]+)/i)
-        const versionStr = match ? `Android ${match[1]}` : 'Android device'
-        setDeviceInfo(versionStr)
+        const match = ua.match(/Android\s+([0-9.]+)/i)
+        setDeviceInfo(match ? `Android ${match[1]}` : 'Android device')
       } else {
         setDeviceInfo('Android device')
       }
@@ -92,7 +88,6 @@ export default function Report() {
       setError('Please provide your email address so we can notify you once the bug is resolved.')
       return
     }
-
     if (!title.trim() || !description.trim()) {
       setError('Please fill in both the issue title and detailed description.')
       return
@@ -116,7 +111,7 @@ export default function Report() {
     } catch (err) {
       console.error('Failed to submit bug report:', err)
       setError(
-        err.message || 'Unable to submit bug report. Please verify your connection or try again.'
+        err.message || 'Unable to submit bug report. Please verify your connection or try again.',
       )
     } finally {
       setSubmitting(false)
@@ -134,247 +129,269 @@ export default function Report() {
   return (
     <Sheet label="Bug Tracker">
       <Reveal>
-        <div className="flex items-center justify-between gap-4">
-          <div>
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="min-w-0">
             <SectionLabel index={5}>Feedback &amp; Quality</SectionLabel>
-            <h1 className="drawing-title mt-2 sm:mt-4 text-2xl sm:text-4xl">Report an Issue</h1>
+            <h1 className="drawing-title mt-2 text-2xl sm:text-4xl">Report an Issue</h1>
+            <p className="mt-2 max-w-2xl text-xs sm:text-sm text-ink-2 leading-relaxed">
+              Spotted a bug or glitch in Zuno? Send the details straight to the developer dashboard.
+              You&apos;ll get an email update as soon as it&apos;s resolved.
+            </p>
           </div>
-          <div className="hidden sm:flex h-12 w-12 rounded-2xl bg-primary-pill text-primary items-center justify-center border border-primary/20">
+          <div className="hidden sm:flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary-pill text-primary border border-primary/20">
             <Bug className="h-6 w-6" />
           </div>
         </div>
-
-        <p className="mt-3 sm:mt-4 max-w-2xl font-sans text-sm sm:text-base leading-[1.7] text-ink-2">
-          Help us refine Zuno. When you submit a bug report, it is sent directly to the developer&apos;s admin dashboard. Once resolved, you will receive an email update.
-        </p>
       </Reveal>
 
-      {/* Success State */}
       {submitted ? (
-        <div className="mt-8 rounded-2xl sm:rounded-3xl border border-emerald-500/30 bg-emerald-500/[0.04] p-6 sm:p-10 text-center max-w-xl mx-auto shadow-sm">
-          <div className="w-14 h-14 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto mb-4 border border-emerald-500/20">
+        <div className="mt-8 rounded-3xl border border-primary/30 bg-card-subtle/40 p-6 sm:p-10 text-center max-w-xl mx-auto">
+          <div className="w-14 h-14 rounded-2xl bg-primary-pill text-primary flex items-center justify-center mx-auto mb-4 ring-1 ring-primary/20">
             <CheckCircle2 className="h-7 w-7" />
           </div>
-          <h2 className="font-display text-xl sm:text-2xl font-bold text-ink">
-            Report Received!
+          <h2 className="font-display text-xl sm:text-2xl font-extrabold text-ink">
+            Report Received
           </h2>
-          <p className="mt-2 text-sm text-ink-2 leading-relaxed">
-            Thank you for helping us polish Zuno. Your bug report has been forwarded to the developer. An email will be sent to <strong className="text-ink font-semibold">{user?.email || email}</strong> as soon as the issue is resolved.
+          <p className="mt-2 text-xs sm:text-sm text-ink-2 leading-relaxed">
+            Thanks for helping improve Zuno. An email update will be sent to{' '}
+            <strong className="text-ink break-all">{user?.email || email}</strong> when this issue
+            is resolved.
           </p>
 
-          <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <div className="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5">
             <button
               type="button"
               onClick={handleReset}
-              className="btn btn-primary w-full sm:w-auto px-6 py-2.5 text-sm font-semibold shadow-xs"
+              className="btn btn-primary h-10 px-6 text-xs sm:text-sm font-bold cursor-pointer"
             >
               Submit another report
             </button>
             <Link
               to="/"
-              className="btn btn-secondary w-full sm:w-auto px-6 py-2.5 text-sm font-semibold flex items-center justify-center gap-2"
+              className="btn btn-line h-10 px-6 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2"
             >
-              <ArrowLeft className="h-4 w-4" />
+              <ArrowLeft className="h-4 w-4 shrink-0" />
               <span>Back to Home</span>
             </Link>
           </div>
         </div>
       ) : (
-        /* Bug Report Submission Form */
-        <form onSubmit={handleSubmit} className="mt-8 sm:mt-10 max-w-2xl">
-          {error && (
-            <div className="mb-6 rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50/80 dark:bg-red-950/40 p-4 flex items-start gap-3 text-red-800 dark:text-red-300 text-sm">
-              <AlertCircle className="h-5 w-5 shrink-0 mt-0.5 text-red-600 dark:text-red-400" />
-              <div className="flex-1 leading-snug">{error}</div>
-            </div>
-          )}
-
-          {/* User Email Info */}
-          <div className="mb-6">
-            <label className="block text-xs font-bold uppercase tracking-wider text-ink-2 mb-2 font-mono">
-              Your Email Address <span className="text-primary">*</span>
-            </label>
-            {user ? (
-              <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-rule bg-sheet text-sm font-semibold text-ink">
-                <ShieldCheck className="h-4 w-4 text-primary shrink-0" />
-                <span className="truncate">{user.email}</span>
-                <span className="ml-auto text-[11px] font-mono text-primary font-bold bg-primary-pill px-2 py-0.5 rounded-full">
-                  Verified
-                </span>
+        <div className="mt-6 sm:mt-8 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+          {/* Form Column */}
+          <form
+            onSubmit={handleSubmit}
+            className="lg:col-span-8 rounded-3xl border border-rule bg-card-subtle/40 p-4 sm:p-6 lg:p-7 space-y-5 min-w-0"
+          >
+            {error && (
+              <div className="rounded-2xl border border-red-200 dark:border-red-900/50 bg-red-50 dark:bg-red-950/25 px-4 py-3 flex items-start gap-2.5 text-red-800 dark:text-red-300 text-xs sm:text-sm">
+                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                <span className="break-words">{error}</span>
               </div>
-            ) : (
-              <div>
+            )}
+
+            {/* Email */}
+            <div>
+              <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-ink-3 mb-1.5">
+                Your Email Address <span className="text-primary">*</span>
+              </label>
+              {user ? (
+                <div className="h-11 flex items-center gap-2.5 px-3.5 rounded-xl border border-rule bg-card text-sm font-semibold text-ink min-w-0">
+                  <ShieldCheck className="h-4 w-4 text-primary shrink-0" />
+                  <span className="truncate flex-1">{user.email}</span>
+                  <span className="text-[10px] font-mono text-primary font-bold uppercase bg-primary-pill px-2 py-0.5 rounded-full shrink-0">
+                    Verified
+                  </span>
+                </div>
+              ) : (
                 <input
                   type="email"
                   required
                   placeholder="name@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-xl border border-rule bg-sheet px-3.5 py-2.5 text-sm font-medium text-ink placeholder:text-ink-3/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
+                  className="w-full h-11 rounded-xl border border-rule bg-card px-3.5 text-sm text-ink placeholder:text-ink-3/60 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
-                <p className="mt-1 text-[11px] text-ink-3">
-                  We will notify you at this email address when your bug is fixed.
-                </p>
-              </div>
-            )}
-          </div>
-
-          {/* Issue Category */}
-          <div className="mb-6">
-            <label className="block text-xs font-bold uppercase tracking-wider text-ink-2 mb-2 font-mono">
-              Category <span className="text-primary">*</span>
-            </label>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {CATEGORIES.map((cat) => {
-                const isSelected = category === cat.id
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => setCategory(cat.id)}
-                    className={`px-3 py-2 rounded-xl text-xs font-semibold border text-left transition-all cursor-pointer ${
-                      isSelected
-                        ? 'border-primary bg-primary-pill text-primary-pill-text shadow-2xs font-bold'
-                        : 'border-rule bg-card-subtle text-ink-2 hover:bg-hover hover:border-primary/40'
-                    }`}
-                  >
-                    {cat.label}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-
-          {/* Severity Radio/Cards */}
-          <div className="mb-6">
-            <label className="block text-xs font-bold uppercase tracking-wider text-ink-2 mb-2 font-mono">
-              Severity Level
-            </label>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {SEVERITIES.map((sev) => {
-                const isSelected = severity === sev.id
-                return (
-                  <button
-                    key={sev.id}
-                    type="button"
-                    onClick={() => setSeverity(sev.id)}
-                    className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
-                      isSelected
-                        ? 'border-primary bg-primary-pill text-primary-pill-text shadow-2xs'
-                        : 'border-rule bg-card-subtle text-ink-2 hover:bg-hover hover:border-primary/40'
-                    }`}
-                  >
-                    <div className="font-bold text-xs">{sev.label}</div>
-                    <div className="text-[10px] text-ink-3 mt-0.5 leading-tight">{sev.desc}</div>
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-
-          {/* Device & App Version Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-ink-2 mb-2 font-mono flex items-center gap-1.5">
-                <Smartphone className="h-3.5 w-3.5 text-primary" />
-                <span>Device / Android Version</span>
-              </label>
-              <input
-                type="text"
-                placeholder="e.g. Pixel 8, Android 14"
-                value={deviceInfo}
-                onChange={(e) => setDeviceInfo(e.target.value)}
-                className="w-full rounded-xl border border-rule bg-sheet px-3.5 py-2.5 text-sm font-medium text-ink placeholder:text-ink-3/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-ink-2 mb-2 font-mono flex items-center gap-1.5">
-                <Tag className="h-3.5 w-3.5 text-primary" />
-                <span>App Version</span>
-              </label>
-              <input
-                type="text"
-                placeholder="e.g. 3.0.2"
-                value={appVersion}
-                onChange={(e) => setAppVersion(e.target.value)}
-                className="w-full rounded-xl border border-rule bg-sheet px-3.5 py-2.5 text-sm font-medium text-ink placeholder:text-ink-3/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
-              />
-            </div>
-          </div>
-
-          {/* Issue Title */}
-          <div className="mb-6">
-            <label className="block text-xs font-bold uppercase tracking-wider text-ink-2 mb-2 font-mono">
-              Short Summary / Title <span className="text-primary">*</span>
-            </label>
-            <input
-              type="text"
-              required
-              placeholder="e.g. Playback stops unexpectedly when screen locks"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className="w-full rounded-xl border border-rule bg-sheet px-3.5 py-2.5 text-sm font-semibold text-ink placeholder:text-ink-3/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
-            />
-          </div>
-
-          {/* Detailed Description */}
-          <div className="mb-6">
-            <label className="block text-xs font-bold uppercase tracking-wider text-ink-2 mb-2 font-mono">
-              Detailed Description <span className="text-primary">*</span>
-            </label>
-            <textarea
-              required
-              rows={4}
-              placeholder="Describe what happened, what you expected to happen, and any error message displayed..."
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className="w-full rounded-xl border border-rule bg-sheet px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-3/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all leading-relaxed"
-            />
-          </div>
-
-          {/* Steps to Reproduce */}
-          <div className="mb-8">
-            <label className="block text-xs font-bold uppercase tracking-wider text-ink-2 mb-2 font-mono flex items-center gap-1.5">
-              <HelpCircle className="h-3.5 w-3.5 text-ink-3" />
-              <span>Steps to Reproduce (Optional)</span>
-            </label>
-            <textarea
-              rows={3}
-              placeholder="1. Start playing any track&#10;2. Lock phone screen&#10;3. Audio cuts out after 10 seconds"
-              value={stepsToReproduce}
-              onChange={(e) => setStepsToReproduce(e.target.value)}
-              className="w-full rounded-xl border border-rule bg-sheet px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-3/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all leading-relaxed font-mono text-xs"
-            />
-          </div>
-
-          {/* Submit & Cancel Action Buttons */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
-            <button
-              type="submit"
-              disabled={submitting}
-              className="btn btn-primary w-full sm:w-auto px-7 py-3.5 sm:py-3 text-sm font-semibold flex items-center justify-center gap-2 shadow-sm disabled:opacity-50 cursor-pointer transition-all active:scale-[0.99]"
-            >
-              {submitting ? (
-                <>
-                  <div className="h-4 w-4 rounded-full border-2 border-white/30 border-t-white animate-spin shrink-0" />
-                  <span className="whitespace-nowrap">Submitting report...</span>
-                </>
-              ) : (
-                <>
-                  <Send className="h-4 w-4 shrink-0" />
-                  <span className="whitespace-nowrap">Submit Bug Report</span>
-                </>
               )}
-            </button>
-            <Link
-              to="/"
-              className="btn btn-secondary w-full sm:w-auto px-6 py-3 text-sm font-semibold flex items-center justify-center text-center transition-all"
-            >
-              Cancel
-            </Link>
-          </div>
-        </form>
+            </div>
+
+            {/* Category */}
+            <div>
+              <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-ink-3 mb-2">
+                Category <span className="text-primary">*</span>
+              </label>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {CATEGORIES.map((cat) => {
+                  const active = category === cat.id
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => setCategory(cat.id)}
+                      className={`h-10 px-3 rounded-xl text-xs font-semibold border text-left truncate transition-all cursor-pointer ${
+                        active
+                          ? 'border-primary bg-primary-pill text-primary-pill-text font-bold ring-1 ring-primary/25'
+                          : 'border-rule bg-card text-ink-2 hover:bg-card-hover hover:border-primary/40'
+                      }`}
+                    >
+                      {cat.label}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            {/* Severity */}
+            <div>
+              <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-ink-3 mb-2">
+                Severity
+              </label>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {SEVERITIES.map((sev) => {
+                  const active = severity === sev.id
+                  return (
+                    <button
+                      key={sev.id}
+                      type="button"
+                      onClick={() => setSeverity(sev.id)}
+                      className={`p-3 rounded-xl border text-left transition-all cursor-pointer min-w-0 ${
+                        active
+                          ? 'border-primary bg-primary-pill text-primary-pill-text ring-1 ring-primary/25'
+                          : 'border-rule bg-card text-ink-2 hover:bg-card-hover hover:border-primary/40'
+                      }`}
+                    >
+                      <div className="flex items-center gap-1.5 font-bold text-xs">
+                        <span className={`h-2 w-2 rounded-full shrink-0 ${sev.dot}`} />
+                        <span>{sev.label}</span>
+                      </div>
+                      <div className="text-[10px] text-ink-3 mt-1 leading-tight truncate">
+                        {sev.desc}
+                      </div>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            {/* Device & Version */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-ink-3 mb-1.5">
+                  <Smartphone className="h-3.5 w-3.5 text-primary shrink-0" />
+                  <span>Device / Android Version</span>
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Pixel 8, Android 15"
+                  value={deviceInfo}
+                  onChange={(e) => setDeviceInfo(e.target.value)}
+                  className="w-full h-11 rounded-xl border border-rule bg-card px-3.5 text-sm text-ink placeholder:text-ink-3/60 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                />
+              </div>
+
+              <div>
+                <label className="flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-ink-3 mb-1.5">
+                  <Tag className="h-3.5 w-3.5 text-primary shrink-0" />
+                  <span>App Version</span>
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. 5.2.0"
+                  value={appVersion}
+                  onChange={(e) => setAppVersion(e.target.value)}
+                  className="w-full h-11 rounded-xl border border-rule bg-card px-3.5 text-sm font-mono text-ink placeholder:text-ink-3/60 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                />
+              </div>
+            </div>
+
+            {/* Title */}
+            <div>
+              <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-ink-3 mb-1.5">
+                Issue Title <span className="text-primary">*</span>
+              </label>
+              <input
+                type="text"
+                required
+                placeholder="e.g. Playback stops when screen locks"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                className="w-full h-11 rounded-xl border border-rule bg-card px-3.5 text-sm font-semibold text-ink placeholder:text-ink-3/60 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+              />
+            </div>
+
+            {/* Description */}
+            <div>
+              <label className="block text-[11px] font-mono font-bold uppercase tracking-wider text-ink-3 mb-1.5">
+                Detailed Description <span className="text-primary">*</span>
+              </label>
+              <textarea
+                required
+                rows={4}
+                placeholder="Describe what happened, what you expected, and any error shown…"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                className="w-full rounded-xl border border-rule bg-card px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-3/60 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 resize-y leading-relaxed"
+              />
+            </div>
+
+            {/* Steps */}
+            <div>
+              <label className="flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-ink-3 mb-1.5">
+                <HelpCircle className="h-3.5 w-3.5 text-ink-3 shrink-0" />
+                <span>Steps to Reproduce (Optional)</span>
+              </label>
+              <textarea
+                rows={3}
+                placeholder={'1. Play any track\n2. Lock the screen\n3. Audio pauses after 10 seconds'}
+                value={stepsToReproduce}
+                onChange={(e) => setStepsToReproduce(e.target.value)}
+                className="w-full rounded-xl border border-rule bg-card px-3.5 py-2.5 text-xs sm:text-sm font-mono text-ink placeholder:text-ink-3/60 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 resize-y leading-relaxed"
+              />
+            </div>
+
+            <div className="pt-1 flex justify-end">
+              <button
+                type="submit"
+                disabled={submitting}
+                className="btn btn-primary h-11 w-full sm:w-auto px-7 text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              >
+                <Send className="h-4 w-4 shrink-0" />
+                <span>{submitting ? 'Submitting…' : 'Submit Bug Report'}</span>
+              </button>
+            </div>
+          </form>
+
+          {/* Tips Sidebar */}
+          <aside className="lg:col-span-4 space-y-3 sm:space-y-4 min-w-0">
+            <div className="rounded-2xl sm:rounded-3xl border border-rule bg-card-subtle/40 p-4 sm:p-5 space-y-3">
+              <div className="flex items-center gap-2 text-ink font-display font-bold text-sm sm:text-base">
+                <Sparkles className="h-4 w-4 text-primary shrink-0" />
+                <span>Writing a great report</span>
+              </div>
+              <ul className="space-y-2 text-xs text-ink-2 leading-relaxed list-disc list-inside">
+                <li>Include your phone model and Android version.</li>
+                <li>Mention whether the track was from JioSaavn or YouTube Music.</li>
+                <li>List the exact steps to repeat the issue.</li>
+              </ul>
+            </div>
+
+            <div className="rounded-2xl sm:rounded-3xl border border-rule bg-card-subtle/40 p-4 sm:p-5 space-y-3">
+              <div className="flex items-center gap-2 text-ink font-display font-bold text-sm sm:text-base">
+                <Clock className="h-4 w-4 text-primary shrink-0" />
+                <span>What happens next?</span>
+              </div>
+              <div className="space-y-2.5 text-xs text-ink-2 leading-relaxed">
+                <div className="flex items-start gap-2">
+                  <Mail className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
+                  <span>Your report goes straight to the Admin Dashboard.</span>
+                </div>
+                <div className="flex items-start gap-2">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
+                  <span>Once fixed, you&apos;ll get an email update with the resolution note.</span>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
       )}
     </Sheet>
   )
