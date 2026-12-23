@@ -22,81 +22,76 @@ function buildPasswordChangedEmail({ userEmail, changedAt, siteUrl }) {
 
   const html = `<!doctype html>
 <html>
-<head><meta name="color-scheme" content="dark"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:36px 16px;background:#090a0b;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f4f6f8">
-  <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;max-width:520px;margin:0 auto;background:#121417;border:1px solid #262a30;border-radius:20px;overflow:hidden">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="dark">
+  <meta name="supported-color-schemes" content="dark">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+</head>
+<body style="margin:0;padding:20px 10px;background:#090a0b;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f4f6f8;-webkit-text-size-adjust:100%">
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;max-width:480px;margin:0 auto;table-layout:fixed;background:#121417;border:1px solid #262a30;border-radius:18px;border-collapse:separate;overflow:hidden">
     <tr>
-      <td style="padding:22px 28px;border-bottom:1px solid #1d2025;background:#0e1012">
-        <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%">
-          <tr>
-            <td style="vertical-align:middle">
-              <span style="color:#f4f6f8;font-size:16px;font-weight:800;letter-spacing:-0.3px">${SITE_NAME}</span>
-            </td>
-            <td style="text-align:right;vertical-align:middle">
-              <span style="display:inline-block;padding:4px 10px;border-radius:999px;background:#132a21;color:#6ee7b7;border:1px solid #1f4b38;font-size:10px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase">
-                Security
-              </span>
-            </td>
-          </tr>
-        </table>
+      <td style="padding:18px 20px;background:#0e1012;border-bottom:1px solid #1d2025">
+        <span style="color:#f4f6f8;font-size:15px;font-weight:800;letter-spacing:-0.2px;vertical-align:middle">${SITE_NAME}</span>
+        <span style="display:inline-block;margin-left:8px;padding:3px 9px;border-radius:999px;background:#132a21;color:#6ee7b7;border:1px solid #1f4b38;font-size:10px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;vertical-align:middle">Security</span>
       </td>
     </tr>
     <tr>
-      <td style="padding:30px 28px 32px">
-        <h1 style="margin:0 0 8px;color:#f4f6f8;font-size:22px;font-weight:800;letter-spacing:-0.4px">
+      <td style="padding:24px 20px">
+        <h1 style="margin:0 0 8px;color:#f4f6f8;font-size:20px;line-height:1.3;font-weight:800;letter-spacing:-0.3px;word-break:break-word">
           Password Changed
         </h1>
-        <p style="margin:0 0 22px;color:#b4bcc6;font-size:14px;line-height:1.6">
+        <p style="margin:0 0 20px;color:#b4bcc6;font-size:14px;line-height:1.55;word-break:break-word">
           The password for your ${SITE_NAME} account was updated successfully.
         </p>
 
-        <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;background:#181b1f;border:1px solid #262a30;border-radius:14px">
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;table-layout:fixed;background:#181b1f;border:1px solid #262a30;border-radius:14px;border-collapse:separate">
           <tr>
-            <td style="padding:16px 18px;border-bottom:1px solid #22262c">
-              <p style="margin:0 0 4px;color:#7f8894;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px">Account</p>
-              <p style="margin:0;color:#f4f6f8;font-size:15px;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all">
-                <a href="mailto:${userEmail}" style="color:#f4f6f8 !important;text-decoration:none !important;pointer-events:none">${userEmail}</a>
-              </p>
+            <td style="padding:14px 16px;border-bottom:1px solid #22262c">
+              <div style="color:#7f8894;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.7px;margin-bottom:4px">Account</div>
+              <div style="color:#f4f6f8;font-size:13px;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;line-height:1.45;word-break:break-all;overflow-wrap:anywhere">
+                <a href="mailto:${userEmail}" style="color:#f4f6f8;text-decoration:none">${userEmail}</a>
+              </div>
             </td>
           </tr>
           <tr>
-            <td style="padding:12px 18px">
-              <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%">
-                <tr>
-                  <td style="padding:4px 0;color:#7f8894;font-size:12px">Time</td>
-                  <td style="padding:4px 0;color:#d6dce3;font-size:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;text-align:right">${dateStr}</td>
-                </tr>
-                <tr>
-                  <td style="padding:4px 0;color:#7f8894;font-size:12px">Status</td>
-                  <td style="padding:4px 0;text-align:right">
-                    <span style="display:inline-block;padding:2px 8px;border-radius:999px;background:#132a21;color:#34d399;font-size:11px;font-weight:700">Updated &amp; Active</span>
-                  </td>
-                </tr>
-              </table>
+            <td style="padding:12px 16px;border-bottom:1px solid #22262c">
+              <div style="color:#7f8894;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.7px;margin-bottom:4px">Time</div>
+              <div style="color:#d6dce3;font-size:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;line-height:1.45;word-break:break-word">${dateStr}</div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:12px 16px">
+              <div style="color:#7f8894;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.7px;margin-bottom:5px">Status</div>
+              <span style="display:inline-block;padding:3px 10px;border-radius:999px;background:#132a21;color:#34d399;font-size:11px;font-weight:700">Updated &amp; Active</span>
             </td>
           </tr>
         </table>
 
-        <div style="margin-top:24px">
-          <a href="${siteUrl}/login" style="display:inline-block;background:#34d399;color:#052e1e;font-weight:800;text-decoration:none;padding:12px 24px;border-radius:999px;font-size:13px">
-            Sign in to ${SITE_NAME} &rarr;
-          </a>
-        </div>
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;margin-top:20px">
+          <tr>
+            <td align="center" bgcolor="#34d399" style="border-radius:999px">
+              <a href="${siteUrl}/login" style="display:block;padding:13px 18px;color:#052e1e;font-size:13px;font-weight:800;text-decoration:none;text-align:center;border-radius:999px;word-break:break-word">
+                Sign in to ${SITE_NAME}
+              </a>
+            </td>
+          </tr>
+        </table>
 
-        <div style="margin-top:24px;padding:14px 16px;background:#2d161b;border:1px solid #57222d;border-radius:12px">
-          <p style="margin:0 0 4px;color:#fda4af;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px">
+        <div style="margin-top:20px;padding:14px 16px;background:#2d161b;border:1px solid #57222d;border-radius:12px">
+          <div style="margin:0 0 4px;color:#fda4af;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.7px">
             Didn&apos;t make this change?
-          </p>
-          <p style="margin:0;color:#e5d2d6;font-size:12px;line-height:1.55">
+          </div>
+          <div style="margin:0;color:#e5d2d6;font-size:12px;line-height:1.55;word-break:break-word">
             Contact support immediately at
-            <a href="mailto:${DEVELOPER_EMAIL}" style="color:#ffffff;text-decoration:underline">${DEVELOPER_EMAIL}</a>
+            <a href="mailto:${DEVELOPER_EMAIL}" style="color:#ffffff;text-decoration:underline;word-break:break-all">${DEVELOPER_EMAIL}</a>
             or <a href="${siteUrl}/report" style="color:#ffffff;text-decoration:underline">submit a security report</a>.
-          </p>
+          </div>
         </div>
       </td>
     </tr>
   </table>
-  <p style="max-width:520px;margin:18px auto 0;color:#5c6570;font-size:11px;text-align:center">
+  <p style="max-width:480px;margin:14px auto 0;padding:0 8px;color:#5c6570;font-size:11px;line-height:1.5;text-align:center;word-break:break-word">
     Automated security alert from ${SITE_NAME}.
   </p>
 </body>

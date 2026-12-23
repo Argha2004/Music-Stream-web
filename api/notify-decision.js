@@ -38,41 +38,42 @@ function buildEmail({ status, siteUrl }) {
   const badgeColor = approved ? '#6ee7b7' : '#fda4af'
   const badgeBorder = approved ? '#1f4b38' : '#57222d'
   const badgeText = approved ? 'Approved' : 'Rejected'
-
-  const button = approved
-    ? `<a href="${siteUrl}/login" style="display:inline-block;background:#34d399;color:#052e1e;font-weight:800;text-decoration:none;padding:12px 24px;border-radius:999px;font-size:13px">Sign in to ${SITE_NAME} &rarr;</a>`
-    : `<a href="${siteUrl}/signup" style="display:inline-block;background:#e11d48;color:#ffffff;font-weight:800;text-decoration:none;padding:12px 24px;border-radius:999px;font-size:13px">Request access again &rarr;</a>`
+  const btnBg = approved ? '#34d399' : '#e11d48'
+  const btnText = approved ? '#052e1e' : '#ffffff'
+  const btnHref = approved ? `${siteUrl}/login` : `${siteUrl}/signup`
+  const btnLabel = approved ? `Sign in to ${SITE_NAME}` : 'Request access again'
 
   const html = `<!doctype html>
 <html>
-<head><meta name="color-scheme" content="dark"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:36px 16px;background:#090a0b;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f4f6f8">
-  <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;max-width:520px;margin:0 auto;background:#121417;border:1px solid #262a30;border-radius:20px;overflow:hidden">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="dark">
+  <meta name="supported-color-schemes" content="dark">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+</head>
+<body style="margin:0;padding:20px 10px;background:#090a0b;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f4f6f8;-webkit-text-size-adjust:100%">
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;max-width:480px;margin:0 auto;table-layout:fixed;background:#121417;border:1px solid #262a30;border-radius:18px;border-collapse:separate;overflow:hidden">
     <tr>
-      <td style="padding:22px 28px;border-bottom:1px solid #1d2025;background:#0e1012">
-        <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%">
+      <td style="padding:18px 20px;background:#0e1012;border-bottom:1px solid #1d2025">
+        <span style="color:#f4f6f8;font-size:15px;font-weight:800;letter-spacing:-0.2px;vertical-align:middle">${SITE_NAME}</span>
+        <span style="display:inline-block;margin-left:8px;padding:3px 9px;border-radius:999px;background:${badgeBg};color:${badgeColor};border:1px solid ${badgeBorder};font-size:10px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;vertical-align:middle">${badgeText}</span>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:24px 20px">
+        <h1 style="margin:0 0 8px;color:#f4f6f8;font-size:20px;line-height:1.3;font-weight:800;letter-spacing:-0.3px;word-break:break-word">${heading}</h1>
+        <p style="margin:0 0 22px;color:#b4bcc6;font-size:14px;line-height:1.6;word-break:break-word">${body}</p>
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%">
           <tr>
-            <td style="vertical-align:middle">
-              <span style="color:#f4f6f8;font-size:16px;font-weight:800;letter-spacing:-0.3px">${SITE_NAME}</span>
-            </td>
-            <td style="text-align:right;vertical-align:middle">
-              <span style="display:inline-block;padding:4px 10px;border-radius:999px;background:${badgeBg};color:${badgeColor};border:1px solid ${badgeBorder};font-size:10px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase">
-                ${badgeText}
-              </span>
+            <td align="center" bgcolor="${btnBg}" style="border-radius:999px">
+              <a href="${btnHref}" style="display:block;padding:13px 18px;color:${btnText};font-size:13px;font-weight:800;text-decoration:none;text-align:center;border-radius:999px;word-break:break-word">${btnLabel}</a>
             </td>
           </tr>
         </table>
       </td>
     </tr>
-    <tr>
-      <td style="padding:30px 28px 32px">
-        <h1 style="margin:0 0 8px;color:#f4f6f8;font-size:22px;font-weight:800;letter-spacing:-0.4px">${heading}</h1>
-        <p style="margin:0 0 24px;color:#b4bcc6;font-size:14px;line-height:1.65">${body}</p>
-        ${button}
-      </td>
-    </tr>
   </table>
-  <p style="max-width:520px;margin:18px auto 0;color:#5c6570;font-size:11px;text-align:center">
+  <p style="max-width:480px;margin:14px auto 0;padding:0 8px;color:#5c6570;font-size:11px;line-height:1.5;text-align:center;word-break:break-word">
     You received this because you requested access to ${SITE_NAME}.
   </p>
 </body>

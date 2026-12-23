@@ -16,67 +16,68 @@ const SITE_NAME = 'Zuno'
 function buildResolvedEmail({ reportTitle, category, resolutionNote, siteUrl }) {
   const subject = `[${SITE_NAME}] Issue Resolved: ${reportTitle || 'Reported Bug'}`
   const heading = 'Bug Report Resolved'
-  
+
   const formattedCategory = category ? category.charAt(0).toUpperCase() + category.slice(1) : 'General'
   const customNote = resolutionNote
-    ? `<div style="margin:18px 0 0;padding:14px 16px;background:#132a21;border:1px solid #1f4b38;border-radius:12px">
-         <p style="margin:0 0 4px;color:#6ee7b7;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px">Developer Note</p>
-         <p style="margin:0;color:#e5e9ee;font-size:13px;line-height:1.55">${resolutionNote}</p>
+    ? `<div style="margin:16px 0 0;padding:14px 16px;background:#132a21;border:1px solid #1f4b38;border-radius:12px">
+         <div style="margin:0 0 4px;color:#6ee7b7;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.7px">Developer Note</div>
+         <div style="margin:0;color:#e5e9ee;font-size:13px;line-height:1.55;word-break:break-word">${resolutionNote}</div>
        </div>`
     : ''
 
   const html = `<!doctype html>
 <html>
-<head><meta name="color-scheme" content="dark"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:36px 16px;background:#090a0b;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f4f6f8">
-  <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;max-width:520px;margin:0 auto;background:#121417;border:1px solid #262a30;border-radius:20px;overflow:hidden">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="dark">
+  <meta name="supported-color-schemes" content="dark">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+</head>
+<body style="margin:0;padding:20px 10px;background:#090a0b;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f4f6f8;-webkit-text-size-adjust:100%">
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;max-width:480px;margin:0 auto;table-layout:fixed;background:#121417;border:1px solid #262a30;border-radius:18px;border-collapse:separate;overflow:hidden">
     <tr>
-      <td style="padding:22px 28px;border-bottom:1px solid #1d2025;background:#0e1012">
-        <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%">
-          <tr>
-            <td style="vertical-align:middle">
-              <span style="color:#f4f6f8;font-size:16px;font-weight:800;letter-spacing:-0.3px">${SITE_NAME}</span>
-            </td>
-            <td style="text-align:right;vertical-align:middle">
-              <span style="display:inline-block;padding:4px 10px;border-radius:999px;background:#132a21;color:#6ee7b7;border:1px solid #1f4b38;font-size:10px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase">
-                Resolved
-              </span>
-            </td>
-          </tr>
-        </table>
+      <td style="padding:18px 20px;background:#0e1012;border-bottom:1px solid #1d2025">
+        <span style="color:#f4f6f8;font-size:15px;font-weight:800;letter-spacing:-0.2px;vertical-align:middle">${SITE_NAME}</span>
+        <span style="display:inline-block;margin-left:8px;padding:3px 9px;border-radius:999px;background:#132a21;color:#6ee7b7;border:1px solid #1f4b38;font-size:10px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;vertical-align:middle">Resolved</span>
       </td>
     </tr>
     <tr>
-      <td style="padding:30px 28px 32px">
-        <h1 style="margin:0 0 8px;color:#f4f6f8;font-size:22px;font-weight:800;letter-spacing:-0.4px">${heading}</h1>
-        <p style="margin:0 0 22px;color:#b4bcc6;font-size:14px;line-height:1.6">
+      <td style="padding:24px 20px">
+        <h1 style="margin:0 0 8px;color:#f4f6f8;font-size:20px;line-height:1.3;font-weight:800;letter-spacing:-0.3px;word-break:break-word">${heading}</h1>
+        <p style="margin:0 0 20px;color:#b4bcc6;font-size:14px;line-height:1.55;word-break:break-word">
           Thank you for reporting this issue. It has been investigated, resolved, and closed by the developer.
         </p>
 
-        <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;background:#181b1f;border:1px solid #262a30;border-radius:14px">
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;table-layout:fixed;background:#181b1f;border:1px solid #262a30;border-radius:14px;border-collapse:separate">
           <tr>
-            <td style="padding:16px 18px">
-              <p style="margin:0 0 4px;color:#7f8894;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px">Issue Summary</p>
-              <p style="margin:0 0 10px;color:#f4f6f8;font-size:15px;font-weight:700">${reportTitle}</p>
-              <p style="margin:0;color:#b4bcc6;font-size:12px">
-                Category: <strong style="color:#f4f6f8">${formattedCategory}</strong> &middot;
-                Status: <strong style="color:#34d399">Resolved</strong>
-              </p>
+            <td style="padding:14px 16px;border-bottom:1px solid #22262c">
+              <div style="color:#7f8894;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.7px;margin-bottom:4px">Issue Summary</div>
+              <div style="color:#f4f6f8;font-size:14px;font-weight:700;line-height:1.45;word-break:break-word">${reportTitle}</div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:12px 16px">
+              <div style="color:#7f8894;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.7px;margin-bottom:4px">Category &amp; Status</div>
+              <div style="color:#d6dce3;font-size:12px;line-height:1.45">${formattedCategory} &middot; <strong style="color:#34d399">Resolved</strong></div>
             </td>
           </tr>
         </table>
 
         ${customNote}
 
-        <div style="margin-top:24px">
-          <a href="${siteUrl}/download" style="display:inline-block;background:#34d399;color:#052e1e;font-weight:800;text-decoration:none;padding:12px 24px;border-radius:999px;font-size:13px">
-            Download Latest Version &rarr;
-          </a>
-        </div>
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;margin-top:20px">
+          <tr>
+            <td align="center" bgcolor="#34d399" style="border-radius:999px">
+              <a href="${siteUrl}/download" style="display:block;padding:13px 18px;color:#052e1e;font-size:13px;font-weight:800;text-decoration:none;text-align:center;border-radius:999px;word-break:break-word">
+                Download Latest Version
+              </a>
+            </td>
+          </tr>
+        </table>
       </td>
     </tr>
   </table>
-  <p style="max-width:520px;margin:18px auto 0;color:#5c6570;font-size:11px;text-align:center">
+  <p style="max-width:480px;margin:14px auto 0;padding:0 8px;color:#5c6570;font-size:11px;line-height:1.5;text-align:center;word-break:break-word">
     You received this because you submitted a bug report for ${SITE_NAME}.
   </p>
 </body>
