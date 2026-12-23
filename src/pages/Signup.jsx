@@ -11,6 +11,7 @@ export default function Signup() {
   const { signUp } = useAuth()
   const navigate = useNavigate()
 
+  const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
@@ -23,6 +24,10 @@ export default function Signup() {
     e.preventDefault()
     setError(null)
 
+    if (!fullName.trim()) {
+      setError('Please enter your full name.')
+      return
+    }
     if (password.length < 6) {
       setError('Password must be at least 6 characters.')
       return
@@ -33,7 +38,7 @@ export default function Signup() {
     }
 
     setBusy(true)
-    const { data, error: err } = await signUp(email, password)
+    const { data, error: err } = await signUp(email, password, fullName)
     setBusy(false)
 
     if (err) {
@@ -110,6 +115,22 @@ export default function Signup() {
           )}
 
           <div className="space-y-4">
+            <div>
+              <label className="field-label" htmlFor="signup-name">
+                Full name
+              </label>
+              <input
+                id="signup-name"
+                className="field-input"
+                type="text"
+                autoComplete="name"
+                required
+                placeholder="Your full name"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+              />
+            </div>
+
             <div>
               <label className="field-label" htmlFor="signup-email">
                 Email address

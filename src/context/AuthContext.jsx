@@ -65,7 +65,7 @@ export function AuthProvider({ children }) {
       try {
         const { data, error } = await supabase
           .from('profiles')
-          .select('id, email, status, requested_at, decided_at')
+          .select('id, email, full_name, status, requested_at, decided_at')
           .eq('id', userId)
           .maybeSingle()
 
@@ -143,10 +143,16 @@ export function AuthProvider({ children }) {
 
   const value = useMemo(() => {
     const email = session?.user?.email ?? ''
+    const fullName = (
+      profile?.full_name ||
+      session?.user?.user_metadata?.full_name ||
+      ''
+    ).trim()
     return {
       session,
       user: session?.user ?? null,
       profile,
+      fullName,
       loading,
       refusedWarning,
       dismissRefusedWarning,
@@ -162,7 +168,7 @@ export function AuthProvider({ children }) {
        * approved. Returns `{ error }` on a credential failure, or
        * `{ blocked: 'pending' | 'rejected' }` when access isn't granted yet.
        */
-      signIn: async (email, password) => {
+      signIn: async (email, password, fullName = '') => {
         const { data, error } = await supabase.auth.signInWithPassword({
           email: email.trim(),
           password,
@@ -171,7 +177,7 @@ export function AuthProvider({ children }) {
 
         const { data: prof } = await supabase
           .from('profiles')
-          .select('status')
+          .select('status, full_name')
           .eq('id', data.user.id)
           .maybeSingle()
 
@@ -184,6 +190,21 @@ export function AuthProvider({ children }) {
           await supabase.auth.signOut()
           return { error: null, blocked: prof?.status ?? 'rejected' }
         }
+
+        const cleanName = fullName.trim()
+        if (cleanName) {
+          try {
+            await supabase.auth.updateUser({ data: { full_name: cleanName } })
+          } catch {
+            // Non-blocking
+          }
+          try {
+            await supabase.rpc('update_own_full_name', { new_name: cleanName })
+          } catch {
+            // Non-blocking if SQL migration hasn't been run yet
+          }
+          setProfile((prev) => ({ ...(prev || {}), full_name: cleanName }))
+        }
         return { error: null, blocked: null }
       },
 
@@ -191,11 +212,14 @@ export function AuthProvider({ children }) {
        * Creates the account. Supabase emails a confirmation link; clicking it
        * returns the user to the sign-in page.
        */
-      signUp: (email, password) =>
+      signUp: (email, password, fullName = '') =>
         supabase.auth.signUp({
           email: email.trim(),
           password,
-          options: { emailRedirectTo: `${window.location.origin}/login` },
+          options: {
+            data: { full_name: fullName.trim() },
+            emailRedirectTo: `${window.location.origin}/login`,
+          },
         }),
 
       /**

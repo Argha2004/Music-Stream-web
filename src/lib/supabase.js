@@ -48,7 +48,7 @@ export async function fetchLatestRelease() {
 export async function fetchProfiles() {
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, email, status, note, requested_at, decided_at')
+    .select('id, email, full_name, status, note, requested_at, decided_at')
     .order('requested_at', { ascending: false })
   if (error) throw error
   return data ?? []

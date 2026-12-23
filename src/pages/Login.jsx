@@ -24,6 +24,7 @@ export default function Login() {
   const [searchParams] = useSearchParams()
   const from = location.state?.from || '/download'
 
+  const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -42,7 +43,7 @@ export default function Login() {
     setError(null)
     setBlocked(null)
     setBusy(true)
-    const { error: err, blocked: status } = await signIn(email, password)
+    const { error: err, blocked: status } = await signIn(email, password, fullName)
     setBusy(false)
 
     if (err) {
@@ -221,6 +222,21 @@ export default function Login() {
             )}
 
             <div className="space-y-4">
+              <div>
+                <label className="field-label" htmlFor="login-name">
+                  Full name (optional)
+                </label>
+                <input
+                  id="login-name"
+                  className="field-input"
+                  type="text"
+                  autoComplete="name"
+                  placeholder="Your full name"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                />
+              </div>
+
               <div>
                 <label className="field-label" htmlFor="login-email">
                   Email address

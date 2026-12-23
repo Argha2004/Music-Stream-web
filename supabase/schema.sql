@@ -38,12 +38,16 @@ $$;
 create table if not exists public.profiles (
   id            uuid primary key references auth.users (id) on delete cascade,
   email         text not null,
+  full_name     text,
   status        text not null default 'pending'
                   check (status in ('pending', 'approved', 'rejected')),
   note          text,
   requested_at  timestamptz not null default now(),
   decided_at    timestamptz
 );
+
+-- Non-destructive migration for existing databases.
+alter table public.profiles add column if not exists full_name text;
 
 create index if not exists profiles_status_idx on public.profiles (status, requested_at desc);
 
@@ -95,7 +99,25 @@ $$;
 
 grant execute on function public.delete_user_account(uuid) to authenticated;
 
--- No insert policy: rows are created by the trigger below (security definer).
+-- Safe RPC so a signed-in user can update ONLY their own full_name.
+create or replace function public.update_own_full_name(new_name text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if auth.uid() is null then
+    raise exception 'Not authenticated';
+  end if;
+
+  update public.profiles
+  set full_name = nullif(trim(new_name), '')
+  where id = auth.uid();
+end;
+$$;
+
+grant execute on function public.update_own_full_name(text) to authenticated;
 
 -- ---------------------------------------------------------------------------
 -- 3. Auto-create a pending profile on sign-up.
@@ -109,10 +131,11 @@ security definer
 set search_path = public
 as $$
 begin
-  insert into public.profiles (id, email, status, decided_at)
+  insert into public.profiles (id, email, full_name, status, decided_at)
   values (
     new.id,
     new.email,
+    nullif(trim(new.raw_user_meta_data ->> 'full_name'), ''),
     case
       when lower(new.email) = 'arghadeeppakhira@gmail.com' then 'approved'
       else 'pending'
@@ -135,14 +158,22 @@ create trigger on_auth_user_created
 -- ---------------------------------------------------------------------------
 -- 4. Backfill profiles for accounts created before this migration.
 -- ---------------------------------------------------------------------------
-insert into public.profiles (id, email, status, decided_at)
+insert into public.profiles (id, email, full_name, status, decided_at)
 select
   u.id,
   u.email,
+  nullif(trim(u.raw_user_meta_data ->> 'full_name'), ''),
   case when lower(u.email) = 'arghadeeppakhira@gmail.com' then 'approved' else 'pending' end,
   case when lower(u.email) = 'arghadeeppakhira@gmail.com' then now() else null end
 from auth.users u
 on conflict (id) do nothing;
+
+update public.profiles p
+set full_name = nullif(trim(u.raw_user_meta_data ->> 'full_name'), '')
+from auth.users u
+where u.id = p.id
+  and (p.full_name is null or trim(p.full_name) = '')
+  and nullif(trim(u.raw_user_meta_data ->> 'full_name'), '') is not null;
 
 -- ---------------------------------------------------------------------------
 -- 5. Releases — drives the changelog page AND the app's update check.

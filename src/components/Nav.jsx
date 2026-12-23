@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { Menu, X, Sparkles, Download, LogIn, LogOut, ShieldCheck } from 'lucide-react'
+import { Menu, X, Sparkles, Download, LogIn, LogOut, ShieldCheck, User } from 'lucide-react'
 import { motion, useScroll, useSpring } from 'framer-motion'
 import { useAuth } from '../context/AuthContext'
 import ThemeToggle from './ThemeToggle'
@@ -23,7 +23,8 @@ function ScrollProgress() {
 
 export default function Nav() {
   const [open, setOpen] = useState(false)
-  const { user, signOut, isAdmin } = useAuth()
+  const { user, fullName, signOut, isAdmin } = useAuth()
+  const displayName = fullName || user?.email?.split('@')[0] || ''
   const navigate = useNavigate()
   const { pathname } = useLocation()
 
@@ -143,6 +144,13 @@ export default function Nav() {
 
               {user ? (
                 <div className="flex items-center gap-2">
+                  <div
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-rule bg-card text-xs font-semibold text-ink max-w-[160px]"
+                    title={user.email}
+                  >
+                    <User className="h-3.5 w-3.5 text-primary shrink-0" />
+                    <span className="truncate">{displayName}</span>
+                  </div>
                   {isAdmin && (
                     <NavLink
                       to="/admin"
@@ -244,6 +252,10 @@ export default function Nav() {
             <div className="mt-4 pt-4 border-t border-rule flex flex-col gap-2.5">
               {user ? (
                 <>
+                  <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl border border-rule bg-card text-sm font-semibold text-ink">
+                    <User className="h-4 w-4 text-primary shrink-0" />
+                    <span className="truncate">{displayName}</span>
+                  </div>
                   {isAdmin && (
                     <NavLink
                       to="/admin"
