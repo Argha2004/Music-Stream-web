@@ -21,6 +21,9 @@ import {
   fetchBlockedVersions,
   blockAppVersion,
   unblockAppVersion,
+  fetchBlockedUsers,
+  blockUser,
+  unblockUser,
 } from '../lib/supabase'
 import Sheet from '../components/Sheet'
 import Reveal from '../components/Reveal'
@@ -29,6 +32,7 @@ import SectionLabel from '../components/SectionLabel'
 export default function AdminVerifications() {
   const [records, setRecords] = useState([])
   const [blockedVersions, setBlockedVersions] = useState([])
+  const [blockedUsers, setBlockedUsers] = useState([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [error, setError] = useState(null)
@@ -46,12 +50,14 @@ export default function AdminVerifications() {
     setError(null)
     setLoading(true)
     try {
-      const [recs, blocked] = await Promise.all([
+      const [recs, blocked, bUsers] = await Promise.all([
         fetchDeviceVerifications(),
         fetchBlockedVersions(),
+        fetchBlockedUsers().catch(() => []),
       ])
       setRecords(recs)
       setBlockedVersions(blocked)
+      setBlockedUsers(bUsers)
     } catch (e) {
       setError(
         e.message?.includes('does not exist')
@@ -71,6 +77,48 @@ export default function AdminVerifications() {
     () => new Set(blockedVersions.map((b) => Number(b.version_code))),
     [blockedVersions],
   )
+
+  const blockedUsersSet = useMemo(
+    () => new Set(blockedUsers.map((u) => (u.user_email || '').toLowerCase())),
+    [blockedUsers],
+  )
+
+  async function handleBlockUser(record) {
+    setError(null)
+    setNotice(null)
+    try {
+      const saved = await blockUser({
+        email: record.user_email,
+        userName: record.user_name,
+        deviceId: record.device_id,
+        reason: 'Your account was blocked by Administrator. Please contact support.',
+      })
+      setBlockedUsers((prev) => [
+        saved,
+        ...prev.filter((u) => u.user_email !== saved.user_email),
+      ])
+      setNotice(`User ${record.user_name || record.user_email} has been blocked.`)
+    } catch (e) {
+      setError(
+        e.message?.includes('does not exist')
+          ? "Run 'supabase/blocked-users.sql' in Supabase SQL Editor first."
+          : `Failed to block user: ${e.message}`,
+      )
+    }
+  }
+
+  async function handleUnblockUser(email) {
+    setError(null)
+    setNotice(null)
+    try {
+      await unblockUser(email)
+      const norm = (email || '').toLowerCase()
+      setBlockedUsers((prev) => prev.filter((u) => (u.user_email || '').toLowerCase() !== norm))
+      setNotice(`User ${email} unblocked.`)
+    } catch (e) {
+      setError(`Failed to unblock user: ${e.message}`)
+    }
+  }
 
   const uniqueUsers = useMemo(
     () => new Set(records.map((r) => r.user_email?.toLowerCase()).filter(Boolean)).size,
@@ -315,7 +363,7 @@ export default function AdminVerifications() {
         {blockedVersions.length > 0 && (
           <div className="pt-3 border-t border-rule/60 space-y-2">
             <p className="text-[11px] font-mono font-bold uppercase tracking-wider text-ink-3">
-              Currently Blocked
+              Currently Blocked Versions (All Users)
             </p>
             <div className="flex flex-wrap gap-2">
               {blockedVersions.map((b) => (
@@ -330,6 +378,32 @@ export default function AdminVerifications() {
                   <button
                     type="button"
                     onClick={() => handleUnblock(b.version_code)}
+                    className="ml-1 underline hover:opacity-80 cursor-pointer"
+                  >
+                    Unblock
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {blockedUsers.length > 0 && (
+          <div className="pt-3 border-t border-rule/60 space-y-2">
+            <p className="text-[11px] font-mono font-bold uppercase tracking-wider text-ink-3">
+              Currently Blocked Individual Users
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {blockedUsers.map((u) => (
+                <div
+                  key={u.user_email}
+                  className="inline-flex items-center gap-2 rounded-full border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-xs font-mono text-red-700 dark:text-red-300"
+                >
+                  <Ban className="h-3.5 w-3.5" />
+                  <span className="font-bold">{u.user_name || u.user_email}</span>
+                  <button
+                    type="button"
+                    onClick={() => handleUnblockUser(u.user_email)}
                     className="ml-1 underline hover:opacity-80 cursor-pointer"
                   >
                     Unblock
@@ -372,7 +446,9 @@ export default function AdminVerifications() {
         ) : (
           <div className="grid gap-3">
             {filteredRecords.map((r) => {
-              const isBlocked = blockedSet.has(Number(r.version_code))
+              const isVersionBlocked = blockedSet.has(Number(r.version_code))
+              const isUserBlocked = blockedUsersSet.has((r.user_email || '').toLowerCase())
+              const isBlocked = isVersionBlocked || isUserBlocked
               return (
                 <div
                   key={r.id}
@@ -391,7 +467,7 @@ export default function AdminVerifications() {
                         }`}
                       >
                         {isBlocked ? <Ban className="h-3 w-3" /> : <ShieldCheck className="h-3 w-3" />}
-                        {isBlocked ? 'Blocked Version' : 'Verified'}
+                        {isUserBlocked ? 'Blocked User' : isVersionBlocked ? 'Blocked Version' : 'Verified'}
                       </span>
                       <span className="inline-flex items-center gap-1 rounded-full bg-card-subtle border border-rule px-2.5 py-0.5 font-mono text-[11px] font-bold text-ink">
                         <Layers className="h-3 w-3 text-primary" />
@@ -419,28 +495,22 @@ export default function AdminVerifications() {
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
-                    {isBlocked ? (
+                    {isUserBlocked ? (
                       <button
                         type="button"
-                        onClick={() => handleUnblock(r.version_code)}
+                        onClick={() => handleUnblockUser(r.user_email)}
                         className="btn btn-sm btn-line text-xs px-3.5 py-2 whitespace-nowrap cursor-pointer"
                       >
-                        Unblock v{r.version_name}
+                        Unblock User
                       </button>
                     ) : (
                       <button
                         type="button"
-                        onClick={() =>
-                          handleBlock(
-                            r.version_code,
-                            r.version_name,
-                            `Version v${r.version_name} was blocked by Administrator. Please update to a newer version.`,
-                          )
-                        }
+                        onClick={() => handleBlockUser(r)}
                         className="btn btn-sm btn-line text-red-600 dark:text-red-400 hover:border-red-400 text-xs px-3.5 py-2 whitespace-nowrap cursor-pointer flex items-center gap-1.5"
                       >
                         <Ban className="h-3.5 w-3.5" />
-                        <span>Block v{r.version_name}</span>
+                        <span>Block User</span>
                       </button>
                     )}
                     <button

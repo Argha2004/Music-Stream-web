@@ -364,3 +364,50 @@ export async function unblockAppVersion(versionCode) {
   return true
 }
 
+/** Fetch all individually blocked users. */
+export async function fetchBlockedUsers() {
+  const { data, error } = await supabase
+    .from('blocked_users')
+    .select('*')
+    .order('blocked_at', { ascending: false })
+  if (error) throw error
+  return data ?? []
+}
+
+/** Admin: block an individual user (and optionally their device ID). */
+export async function blockUser({ email, userName, deviceId, reason }) {
+  const { data: sessionData } = await supabase.auth.getSession()
+  const adminId = sessionData?.session?.user?.id || null
+  const normalizedEmail = (email || '').trim().toLowerCase()
+  const { data, error } = await supabase
+    .from('blocked_users')
+    .upsert(
+      {
+        user_email: normalizedEmail,
+        user_name: (userName || '').trim() || null,
+        device_id: (deviceId || '').trim() || null,
+        reason:
+          (reason || '').trim() ||
+          'Your account was blocked by Administrator. Please contact support.',
+        blocked_by: adminId,
+        blocked_at: new Date().toISOString(),
+      },
+      { onConflict: 'user_email' },
+    )
+    .select()
+    .single()
+  if (error) throw error
+  return data
+}
+
+/** Admin: unblock a previously blocked individual user. */
+export async function unblockUser(email) {
+  const normalizedEmail = (email || '').trim().toLowerCase()
+  const { error } = await supabase
+    .from('blocked_users')
+    .delete()
+    .eq('user_email', normalizedEmail)
+  if (error) throw error
+  return true
+}
+
